@@ -1,0 +1,2176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Stretch Goals — A carpet-fitting simulator | Mega Master Games</title>
+<meta name="description" content="A carpet-fitting simulator from Aye Right Flooring, 67 Nae Square, Auchtergripper. Booked for morning. Arrived at 2pm.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://stretchgoals.megamastergames.co.uk/">
+<meta property="og:title" content="Stretch Goals — A carpet-fitting simulator">
+<meta property="og:description" content="Three jobs, 1,428 unread texts, a jam-packed lounge, and a 1-star TrustPiler review two minutes later. Play right in your browser.">
+<meta property="og:image" content="https://stretchgoals.megamastergames.co.uk/preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; overflow: hidden; background: #17120f; }
+  body { font-family: ui-rounded, system-ui, -apple-system, "Segoe UI", sans-serif; color: #f3e9da;
+    -webkit-user-select: none; user-select: none; touch-action: none; display: flex; align-items: center; justify-content: center; }
+  #app { position: relative; width: 100%; height: 100%; overflow: hidden; background: #17120f; }
+  @media (min-width: 700px) and (min-height: 560px) {
+    body { background: radial-gradient(circle at 50% 40%, #3a2c22, #0c0907 70%); }
+    #app { width: 390px; height: min(820px, 94vh); border-radius: 40px; border: 11px solid #0b0b0c;
+      box-shadow: 0 30px 80px rgba(0,0,0,.65), 0 0 0 2px #3a3a3c; }
+  }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  #hud { position: absolute; top: 0; left: 0; right: 0; padding: 12px 14px 0; pointer-events: none; }
+  #row1 { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+  #job { font-size: 15px; font-weight: 700; opacity: .9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 3px #000; }
+  #time { font-size: 30px; font-weight: 800; font-variant-numeric: tabular-nums; text-shadow: 0 1px 4px #000; }
+  #time.low { color: #ff7a66; }
+  #stages { display: flex; gap: 3px; margin-top: 8px; }
+  #stages span { flex: 1; text-align: center; font-size: 9px; font-weight: 800; padding: 6px 0; border-radius: 8px;
+    background: #2a211b; color: #8d7c6b; letter-spacing: .01em; }
+  #stages span.on { background: #e9b765; color: #2a1a0c; }
+  #stages span.done { background: #3f5a3c; color: #cfe6c6; }
+  #hint { margin-top: 8px; font-size: 15px; line-height: 1.3; text-align: center; min-height: 40px; text-shadow: 0 1px 3px #000; }
+  #hint b { color: #ffd48a; }
+  #toast { position: absolute; left: 16px; right: 16px; top: 44%; text-align: center; font-size: 19px; font-weight: 800; line-height: 1.3;
+    color: #ffd48a; opacity: 0; transition: opacity .25s; pointer-events: none; text-shadow: 0 2px 6px #000, 0 0 2px #000; }
+  #toast.on { opacity: 1; } #toast.bad { color: #ff7a66; }
+  #meter { position: absolute; left: 16px; right: 16px; bottom: 18px; display: none; }
+  #stopBtn { position: absolute; left: 16px; right: 16px; bottom: 18px; display: none; z-index: 3; }
+  #sndBtn { position: absolute; top: 10px; right: 10px; z-index: 8; width: 34px; height: 34px; padding: 0; border-radius: 50%;
+    background: rgba(25,20,16,.72); color: #f3e9da; border: 1px solid rgba(255,255,255,.18); box-shadow: none; font-size: 16px; line-height: 32px; }
+  #sndBtn:active { transform: scale(.92); box-shadow: none; }
+  #unread { position: absolute; top: 12px; right: 50px; z-index: 8; display: none; align-items: center; gap: 4px; pointer-events: none;
+    background: #d93025; color: #fff; font-size: 11px; font-weight: 800; padding: 4px 8px; border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,.45); font-variant-numeric: tabular-nums; transition: transform .15s; }
+  #unread.on { display: flex; }
+  #unread.pop { transform: scale(1.18); }
+  #row1 { padding-right: 112px; }
+  #track { position: relative; height: 46px; border-radius: 3px; margin-top: 14px;
+    background-color: #c9ced3;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='46'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23f4f6f8'/%3E%3Cstop offset='.3' stop-color='%23b8bec4'/%3E%3Cstop offset='.36' stop-color='%23eef1f3'/%3E%3Cstop offset='.64' stop-color='%23cfd4d9'/%3E%3Cstop offset='.7' stop-color='%23a9afb5'/%3E%3Cstop offset='1' stop-color='%23e2e6e9'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='22' height='46' fill='url(%23g)'/%3E%3Cpath d='M15 3 L6 7 L15 11 L12.5 7 Z' fill='%23737a81'/%3E%3Cpath d='M15 35 L6 39 L15 43 L12.5 39 Z' fill='%23737a81'/%3E%3Cg stroke='%23000' stroke-opacity='.16'%3E%3Cpath d='M0 17.5H22M0 20.5H22M0 23.5H22M0 26.5H22M0 29.5H22'/%3E%3C/g%3E%3Cg stroke='%23fff' stroke-opacity='.7'%3E%3Cpath d='M0 18.5H22M0 21.5H22M0 24.5H22M0 27.5H22'/%3E%3C/g%3E%3C/svg%3E");
+    background-repeat: repeat-x; background-size: 22px 46px;
+    box-shadow: 0 4px 8px rgba(0,0,0,.55), inset 0 0 0 1px rgba(0,0,0,.25); }
+  #track::before, #track::after { content: ''; position: absolute; top: 19px; width: 10px; height: 8px; border-radius: 4px; background: #4a4f55; box-shadow: inset 0 1px 2px #000; }
+  #track::before { left: 18%; } #track::after { right: 18%; }
+  #zone { position: absolute; top: 0; bottom: 0; background: rgba(90,200,100,.35); border-left: 2px solid #222; border-right: 2px solid #222; }
+  #mark { position: absolute; top: -10px; bottom: -10px; width: 4px; margin-left: -2px; border-radius: 1px; z-index: 2;
+    background: repeating-linear-gradient(#f2f2f2 0 3px, #555 3px 5px); box-shadow: 0 0 0 1px rgba(0,0,0,.4); }
+  #mark::before { content: ''; position: absolute; top: -14px; left: -9px; width: 22px; height: 12px; border-radius: 4px 4px 2px 2px; background: #2f6fb5; box-shadow: inset 0 -3px 0 rgba(0,0,0,.25); }
+  button { width: 100%; padding: 14px; font: inherit; font-size: 18px; font-weight: 800; color: #2a1a0c;
+    background: linear-gradient(#f3c27a, #d99a48); border: 0; border-radius: 14px; box-shadow: 0 4px 0 #8a5a22; cursor: pointer; }
+  button:active { transform: translateY(3px); box-shadow: 0 1px 0 #8a5a22; }
+  button.alt { background: linear-gradient(#e2d6c4, #bcae98); box-shadow: 0 4px 0 #6b5d4c; }
+  #cut { margin-top: 10px; }
+  #panel { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    background: rgba(15,10,8,.82); padding: 24px; }
+  #panel.hide { display: none; }
+  #panel.low { align-items: flex-end; background: linear-gradient(rgba(15,10,8,0) 30%, rgba(15,10,8,.6)); padding: 14px; }
+  .card { width: 100%; max-width: 350px; max-height: 88vh; overflow-y: auto; text-align: center; background: #2a2019; border: 1px solid #5a4330;
+    border-radius: 20px; padding: 22px 18px 18px; }
+  .card.sheet { background: #f6f0e2; color: #241c15; border: 2px solid #c7b89e; border-radius: 10px;
+    box-shadow: 0 12px 30px rgba(0,0,0,.55); padding: 16px 16px 14px; }
+  .card.sheet h1 { font-size: 20px; letter-spacing: .04em; text-transform: uppercase; border-bottom: 2px solid #241c15; padding-bottom: 6px; margin-bottom: 4px; }
+  .card.sheet h1 small { color: #7a5230; font-size: 11px; letter-spacing: .08em; margin-top: 2px; }
+  .card.sheet #stars { font-size: 30px; margin: 2px 0 6px; color: #d98f1a; }
+  .card.sheet #stars i { color: #d3c7b4; }
+  .card.sheet .m { opacity: 1; font-size: 13px; text-align: left; }
+  .card.sheet #sub { color: #5b4a3a; opacity: .85; font-size: 12px; margin-top: 6px; }
+  .so-list { list-style: none; border-top: 1px dashed #b9a98e; border-bottom: 1px dashed #b9a98e; padding: 7px 0; margin: 6px 0; }
+  .so-list li { display: flex; gap: 7px; padding: 2.5px 0; font-size: 13px; line-height: 1.3; }
+  .so-list .ok { color: #2e7d32; font-weight: 900; }
+  .so-list .no { color: #c0392b; font-weight: 900; }
+  .so-quote { font-style: italic; font-size: 13.5px; line-height: 1.35; background: rgba(130,100,60,.1); border-left: 3px solid #9a6c3a; padding: 6px 8px; margin: 8px 0; }
+  .so-sig { position: relative; border-bottom: 1px solid #4a3c2f; height: 42px; margin: 8px 0 4px; display: flex; align-items: flex-end; justify-content: space-between; }
+  .so-sig span { font-size: 10px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: #6e5c4a; padding-bottom: 2px; }
+  .so-sig svg { position: absolute; right: 6px; bottom: 2px; width: 150px; height: 38px; }
+  .so-sig svg path { stroke-dasharray: 280; stroke-dashoffset: 280; animation: signDraw .65s ease-out .15s forwards; }
+  @keyframes signDraw { to { stroke-dashoffset: 0; } }
+  .so-wait { margin-top: 10px; text-align: center; font-size: 12px; color: #7a6c5d; font-style: italic; padding: 6px 0; }
+  .so-tp { margin-top: 10px; background: #fff; border: 1px solid #d7cfc2; border-radius: 8px; padding: 9px 10px; text-align: left; }
+  .so-tp.wait { display: none; }
+  .so-tp.pop { animation: tpIn .36s cubic-bezier(.22,1.25,.36,1) both; }
+  @keyframes tpIn { from { opacity: 0; transform: translateY(10px) scale(.96); } to { opacity: 1; transform: none; } }
+  .so-tp-head { display: flex; justify-content: space-between; align-items: center; font-size: 11px; font-weight: 800; color: #241c15; margin-bottom: 5px; }
+  .so-tp-head small { font-weight: 600; color: #7a6c5d; }
+  .so-tp-stars { display: flex; gap: 3px; margin-bottom: 5px; }
+  .so-tp-stars i { font-style: normal; width: 18px; height: 18px; line-height: 18px; text-align: center; font-size: 12px; color: #fff; border-radius: 2px; background: #dcdce6; }
+  .so-tp-stars.tp-g i.on { background: #00b67a; }
+  .so-tp-stars.tp-m i.on { background: #ff8622; }
+  .so-tp-stars.tp-b i.on { background: #ff3722; }
+  .so-tp p { font-size: 12.5px; line-height: 1.35; color: #2d241c; margin: 0; opacity: 1; }
+  .so-week { margin-top: 8px; padding-top: 6px; border-top: 1px dashed #b9a98e; text-align: center; font-size: 13px; }
+  .card h1 { font-size: 25px; font-weight: 800; margin-bottom: 8px; }
+  .card .m, .card p { font-size: 16px; line-height: 1.42; opacity: .92; margin-bottom: 8px; }
+  .card.phone { background: #12171c; border-color: #33414d; }
+  .card.phone h1 { color: #9fe0a8; letter-spacing: .04em; }
+  .card.ringing h1 { animation: ring .45s infinite; }
+  @keyframes ring { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-4deg); } 75% { transform: rotate(4deg); } }
+  .resp { display: block; font-style: italic; color: #ffd48a; font-size: 15px; border-left: 3px solid #e9b765;
+    text-align: left; padding-left: 10px; margin-bottom: 12px; }
+  #sub { font-size: 13px; opacity: .7; }
+  #stars { font-size: 44px; letter-spacing: 6px; color: #ffd048; margin: 4px 0 6px; display: none; }
+  #stars i { font-style: normal; color: #5a4a3c; }
+  #btns { margin-top: 12px; }
+  #btns button + button { margin-top: 10px; }
+  #chat { position: absolute; left: 0; right: 0; bottom: 0; height: 56%; display: flex; flex-direction: column;
+    background: linear-gradient(rgba(18,14,11,0), rgba(18,14,11,.94) 34px); padding: 30px 12px 12px; }
+  #chat.hide { display: none; }
+  #chatHead { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-weight: 800; font-size: 14px;
+    padding: 4px 4px 8px; border-bottom: 1px solid rgba(255,255,255,.1); }
+  #wave { position: static; width: 78px; height: 20px; display: none; flex-shrink: 0; }
+  #wave.on { display: block; }
+  #chatHead small { font-weight: 600; opacity: .6; }
+  #chatMood { font-size: 13px; letter-spacing: 1px; }
+  #log { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding: 8px 2px; scrollbar-width: none; }
+  #log::-webkit-scrollbar { display: none; }
+  #log::before { content: ''; flex: 1; }
+  .b { position: relative; max-width: 84%; padding: 8px 12px; border-radius: 16px; font-size: 15px; line-height: 1.35; animation: pop .18s ease-out; }
+  .b.them { align-self: flex-start; background: #3a4048; border-bottom-left-radius: 4px; }
+  .b.cust { align-self: flex-start; background: #5b3b4c; border-bottom-left-radius: 4px; }
+  .b.shug { align-self: flex-start; background: #6b5a1e; border-bottom-left-radius: 4px; }
+  /* In-person speech: cream comic bubbles with pointed tails */
+  #chat.speech .b.cust, #chat.speech .b.them { background: #f6efe2; color: #241c15; border: 2px solid #241c15; border-radius: 14px; box-shadow: 0 2px 0 rgba(0,0,0,.35); margin-left: 8px; }
+  #chat.speech .b.cust::before, #chat.speech .b.them::before { content: ''; position: absolute; left: -8px; bottom: 8px; border: 6px solid transparent; border-right-color: #f6efe2; border-left: 0; }
+  #chat.speech .b.shug { background: #ffe49e; color: #241c15; border: 2px solid #241c15; border-radius: 14px; box-shadow: 0 2px 0 rgba(0,0,0,.35); margin-left: 8px; }
+  #chat.speech .b.shug::before { content: ''; position: absolute; left: -8px; bottom: 8px; border: 6px solid transparent; border-right-color: #ffe49e; border-left: 0; }
+  #chat.speech .b.me { background: #ffd48a; color: #241c15; border: 2px solid #241c15; border-radius: 14px; box-shadow: 0 2px 0 rgba(0,0,0,.35); margin-right: 8px; }
+  #chat.speech .b.me::before { content: ''; position: absolute; right: -8px; bottom: 8px; border: 6px solid transparent; border-left-color: #ffd48a; border-right: 0; }
+  #chat.speech .b .who { color: #7a4b1e; opacity: 1; }
+  /* Phone call: clean live-call transcript captions */
+  #chat.call .b.them, #chat.call .b.cust, #chat.call .b.me { max-width: 96%; align-self: stretch; border-radius: 6px; padding: 6px 10px; background: rgba(255,255,255,.06); color: #eef3f0; font-weight: 400; border-left: 3px solid #5ce67a; }
+  #chat.call .b.me { border-left-color: #ffd48a; background: rgba(255,212,138,.09); color: #ffe7b8; }
+  #chat.call .b.cust { border-left-color: #e28ab0; }
+  .card h1 small { display: block; font-size: 14px; font-weight: 700; color: #ffd48a; margin-top: 4px; }
+  #excuse { display: block; min-height: 2.6em; color: #ffd48a; opacity: 1; }
+  #note { position: absolute; top: 8px; left: 8px; right: 8px; z-index: 4; background: rgba(245,242,235,.97); color: #222; border-radius: 16px;
+    padding: 10px 12px; font-size: 14px; line-height: 1.3; box-shadow: 0 6px 20px rgba(0,0,0,.4); transform: translateY(-140%); transition: transform .3s; pointer-events: none; }
+  #note.on { transform: none; }
+  #callScr { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; align-items: center; text-align: center;
+    background: linear-gradient(#34404d, #12161b 75%); padding: 34px 22px 26px; color: #fff; }
+  #callScr.hide { display: none; }
+  #callScr.buzz .cs-avatar, #callScr.buzz .cs-name { animation: vb .07s linear infinite; }
+  @keyframes vb { 0% { transform: translate(-1.5px, 0); } 50% { transform: translate(1.5px, .5px); } 100% { transform: translate(-1.5px, -.5px); } }
+  .cs-time { font-size: 66px; font-weight: 300; letter-spacing: -1px; line-height: 1; font-variant-numeric: tabular-nums; }
+  .cs-date { font-size: 14px; opacity: .75; margin-top: 6px; }
+  .cs-avatar { width: 84px; height: 84px; border-radius: 50%; background: #56606b; display: flex; align-items: center; justify-content: center;
+    font-size: 40px; margin-top: 9vh; animation: av 1.2s ease-in-out infinite; }
+  @keyframes av { 0%, 100% { box-shadow: 0 0 0 0 rgba(255,255,255,.25); } 50% { box-shadow: 0 0 0 14px rgba(255,255,255,0); } }
+  .cs-name { font-size: 30px; font-weight: 700; margin-top: 14px; }
+  .cs-sub { font-size: 15px; opacity: .7; margin-top: 4px; }
+  .cs-btns { display: flex; justify-content: space-around; width: 100%; margin-top: auto; }
+  .cs-btns.hide { visibility: hidden; }
+  .cs-b { width: auto; background: none; box-shadow: none; color: #fff; font-size: 13px; font-weight: 600; padding: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .cs-b:active { transform: none; box-shadow: none; }
+  .cs-b i { font-style: normal; width: 52px; height: 52px; border-radius: 50%; background: rgba(255,255,255,.16); display: flex; align-items: center; justify-content: center; font-size: 22px; }
+  #slider { position: relative; width: 100%; height: 64px; border-radius: 32px; background: rgba(255,255,255,.14); margin-top: 22px; overflow: hidden; touch-action: none; }
+  #slTxt { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding-left: 50px; font-size: 19px;
+    background: linear-gradient(90deg, rgba(255,255,255,.3) 30%, #fff 50%, rgba(255,255,255,.3) 70%); background-size: 250% 100%;
+    -webkit-background-clip: text; background-clip: text; color: transparent; animation: shine 2.2s linear infinite; }
+  @keyframes shine { from { background-position: 100% 0; } to { background-position: -150% 0; } }
+  #knob { position: absolute; left: 4px; top: 4px; width: 56px; height: 56px; border-radius: 50%; background: #34c759; display: flex;
+    align-items: center; justify-content: center; font-size: 26px; cursor: grab; touch-action: none; }
+  #knob.back { transition: transform .25s ease-out; }
+  #csReplies { position: absolute; left: 16px; right: 16px; bottom: 110px; display: flex; flex-direction: column; gap: 8px; }
+  #csReplies.hide { display: none; }
+  #csReplies button { background: rgba(255,255,255,.92); color: #222; box-shadow: none; font-size: 16px; padding: 12px; }
+  .b.me { align-self: flex-end; background: #e9b765; color: #2a1a0c; font-weight: 600; border-bottom-right-radius: 4px; }
+  .b.sys { align-self: center; text-align: center; font-size: 13px; opacity: .85; padding: 2px 8px; }
+  .b.sys.up { color: #9fe0a8; font-weight: 800; } .b.sys.down { color: #ff8a76; font-weight: 800; }
+  .b .who { display: block; font-size: 11px; font-weight: 800; opacity: .6; margin-bottom: 2px; }
+  .b.typing span { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #ddd; margin: 0 2px; animation: dot 1s infinite; }
+  .b.typing span:nth-child(2) { animation-delay: .15s; } .b.typing span:nth-child(3) { animation-delay: .3s; }
+  @keyframes dot { 0%, 60%, 100% { opacity: .3; transform: none; } 30% { opacity: 1; transform: translateY(-3px); } }
+  @keyframes pop { from { transform: scale(.85); opacity: 0; } to { transform: none; opacity: 1; } }
+  #chips { display: flex; flex-direction: column; gap: 8px; padding-top: 6px; }
+  #chips button { padding: 11px; font-size: 16px; }
+  .tbar { position: relative; height: 22px; border-radius: 11px; background: rgba(255,255,255,.12); overflow: hidden; }
+  .tbar i { position: absolute; left: 0; top: 0; bottom: 0; width: 100%; background: #e2614c; }
+  .tbar span { position: relative; z-index: 1; display: block; text-align: center; font-size: 12px; font-weight: 800; line-height: 22px; color: #fff; letter-spacing: .03em; }
+  @media (prefers-reduced-motion: reduce) { .card.ringing h1 { animation: none; } #toast { transition: none; } .b, .b.typing span { animation: none; } }
+</style>
+</head>
+<body>
+<div id="app">
+<canvas id="c"></canvas>
+<button id="sndBtn" aria-label="Sound: music and sounds" title="Music and sounds">🎵</button>
+<div id="unread" aria-label="Unread texts">💬 1,428</div>
+<div id="hud">
+  <div id="row1"><div id="job"></div><div id="time">0:00</div></div>
+  <div id="stages"><span>PREP</span><span>GRIPPER</span><span>BAR</span><span>UNDERLAY</span><span>CARPET</span><span>TRIM</span><span>HOOVER</span></div>
+  <div id="hint"></div>
+</div>
+<div id="toast"></div>
+<div id="note"></div>
+<div id="callScr" class="hide">
+  <div class="cs-time" id="csTime">13:52</div>
+  <div class="cs-date" id="csDate"></div>
+  <div class="cs-avatar">🏢</div>
+  <div class="cs-name">THE OFFICE</div>
+  <div class="cs-sub" id="csSub">mobile</div>
+  <div class="cs-btns" id="csBtns"><button class="cs-b" id="csRemind"><i>⏰</i>Remind Me</button><button class="cs-b" id="csMsg"><i>💬</i>Message</button></div>
+  <div id="slider"><div id="slTxt">slide to answer</div><div id="knob">📞</div></div>
+  <div id="csReplies" class="hide"></div>
+</div>
+<div id="meter"><div id="track"><div id="zone"></div><div id="mark"></div></div><button id="cut">CUT</button></div>
+<button id="stopBtn">🚐 Pull over for workmate</button>
+<div id="chat" class="hide"><div id="chatHead"><span id="chatWho"></span><canvas id="wave" width="144" height="40"></canvas><span id="chatMood"></span></div><div id="log"></div><div id="chips"></div></div>
+<div id="panel"><div class="card" id="card">
+  <h1 id="title"></h1>
+  <div id="stars"></div>
+  <div id="msg" class="m"></div>
+  <p id="sub"></p>
+  <div id="btns"></div>
+</div></div>
+</div>
+<script>
+(function () {
+  var JOBS = [
+    { name: 'Job 1: Lounge, Mannofield', where: 'Mannofield', carpet: [126, 132, 140],
+      map: ['#####', '#####', '#####', '#####', '#####', '#####'], doors: [[5, 2, 'S']] },
+    { name: 'Job 2: L-shaped lounge, Ferryhill', where: 'Ferryhill', carpet: [72, 118, 120],
+      map: ['####...', '####...', '####...', '#######', '#######', '#######', '#######'], doors: [[0, 1, 'N']] },
+    { name: 'Job 3: Bay-window lounge, Bieldside', where: 'Bieldside', carpet: [98, 110, 150],
+      map: ['..###..', '#######', '#######', '#######', '#######', '#######', '#######', '#######'], doors: [[7, 1, 'S'], [4, 6, 'E']] }
+  ];
+
+  // ---- the office phones. It is never good news — and every job is a different disaster.
+  var CALLS = [
+    { at: 13 * 60 + 52, line: 'Customer\'s wondering where you are. She <i>says</i> she was told it was a <b>morning</b> call. No idea where she got that.',
+      job: 'Job sheet? It\'s on the system. Carpet, I think. Maybe vinyl. Just go.', note: 'booked for "morning"' },
+    { at: 14 * 60 + 40, line: 'Any chance you can squeeze in a quick lounge in Ferryhill? <b>Twenty minutes tops.</b> Nobody\'s measured it yet, just cut it off the roll.',
+      job: 'L-shaped. Or a T. Look, it\'s a shape. Bring a seam iron just in case.', note: '"20-minute squeeze-in"' },
+    { at: 16 * 60 + 10, line: 'One last wee job before the weekend, promise. Bay window in Bieldside. She\'s got <b>twenty folk coming for dinner at five</b>.',
+      job: 'Nobody measured the bay. The estimator looked at it from the driveway.', note: '20 dinner guests at 5pm' }
+  ];
+
+  var HINTS = [
+    '<b>Prep:</b> sweep up the debris. Stubborn bits need a second pass.',
+    '<b>Gripper:</b> run it round the walls. Not across a doorway!',
+    '<b>Door bar:</b> hit CUT when the saw is between the pencil marks.',
+    '<b>Underlay:</b> swipe side to side to roll out each strip, tight to the gripper.',
+    '<b>Carpet:</b> swipe across the room to roll it out.',
+    '<b>Trim:</b> drag the knife round the edge, <b>on the line</b>. Inside cuts it short. Outside leaves it up the skirting.',
+    '<b>Hoover (Hendry):</b> drag Hendry over the carpet fluff and trim bits.'
+  ];
+  var DONE = ['Floor is clean', 'Gripper down', 'Bars fitted', 'Underlay in'];
+  var FAIL_LINES = [
+    'Customer\'s had enough and you\'re still sweeping the floor.',
+    'Customer\'s had enough and you haven\'t even got the gripper down.',
+    'Customer\'s had enough and you\'re still sawing the door bar.',
+    'Customer\'s had enough and the room\'s half-covered in underlay.',
+    'Customer\'s had enough and the carpet\'s still rolled up.',
+    'So close — customer\'s had enough and the carpet\'s still halfway up the wall.',
+    'So close — customer\'s had enough and Hendry\'s still humming in the corner.'
+  ];
+  var SIDES = { N: [-1, 0], S: [1, 0], W: [0, -1], E: [0, 1] };
+  var DRIVE_LEN = 6.5, G = 1000, FLAP = 330, TN = 5;
+
+  var app = document.getElementById('app');
+  var cv = document.getElementById('c'), ctx = cv.getContext('2d');
+  var elHud = document.getElementById('hud'), elStagesWrap = document.getElementById('stages');
+  var elJob = document.getElementById('job'), elTime = document.getElementById('time'), elHint = document.getElementById('hint');
+  var elStages = elStagesWrap.children, elToast = document.getElementById('toast');
+  var meter = document.getElementById('meter'), zone = document.getElementById('zone'), mark = document.getElementById('mark');
+  var cutBtn = document.getElementById('cut'), stopBtn = document.getElementById('stopBtn'), panel = document.getElementById('panel'), elCard = document.getElementById('card');
+  var elTitle = document.getElementById('title'), elMsg = document.getElementById('msg'), elSub = document.getElementById('sub');
+  var elStars = document.getElementById('stars'), elBtns = document.getElementById('btns');
+  var calm = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+  var W = 0, H = 0, DPR = 1, cs = 40, ox = 0, oy = 0, VX = 100, GY = 400;
+  var jobIdx = 0, lap = 0, totalStars = 0, job, cells, rows, cols, doors, stage = 0, state = 'menu';
+  var timeLeft = 0, timeTotal = 0, toastT = 0, mistakeCd = 0, shake = 0, last = 0, tickCd = 0;
+  var ptr = { on: false, id: null, x: 0, y: 0, sx: 0, sy: 0, t0: 0, used: false, lastKey: '' };
+  var mPos = 0, mDir = 1, mSpeed = 1, zA = 0.4, zB = 0.6, doorIdx = 0;
+  var carpetPhase = 0, stretch = { N: false, S: false, W: false, E: false }, jobToken = 0;
+  var mood = 50, penalty = 0, flags = {}, clockMin = 0, doorStep = 0, lastResp = '', ringTimer = null;
+  var D = null, trimPts = [], trimStreak = 0, trimOrder = [], trimI = 0, trimMode = 'trim';
+  var actx = null, sndMode = 0; // 0 = music+sfx, 1 = sfx only, 2 = silent
+  var musicGain = null, tuneTimer = null, tuneStep = 0, tuneNext = 0, mumbleUntil = 0, sndUnlocked = false;
+  var sndBtn = document.getElementById('sndBtn');
+  var waveCv = document.getElementById('wave'), waveCtx = waveCv.getContext('2d');
+  var SND_ICONS = ['🎵', '🔊', '🔇'], SND_LABELS = ['Music and sounds', 'Sounds only', 'Silent'];
+  function updateSndBtn() { sndBtn.textContent = SND_ICONS[sndMode]; sndBtn.title = SND_LABELS[sndMode]; sndBtn.setAttribute('aria-label', 'Sound: ' + SND_LABELS[sndMode]); }
+  // ---- bright G-major tradesman jig/march in Web Audio (Scurries style)
+  var MEL = [392, 494, 587, 659, 587, 494, 440, 392, 523, 659, 784, 659, 587, 0, 587, 0,
+             784, 659, 587, 494, 523, 587, 494, 392, 440, 494, 587, 440, 392, 0, 392, 0];
+  var BAS = [196, 0, 147, 0, 196, 0, 147, 0, 131, 0, 196, 0, 147, 0, 147, 0,
+             196, 0, 147, 0, 131, 0, 196, 0, 147, 0, 220, 0, 196, 0, 147, 0];
+  function tuneNote(f, t, dur, type, vol, lpF) {
+    var o = actx.createOscillator(), fl = actx.createBiquadFilter(), g = actx.createGain();
+    o.type = type; o.frequency.value = f;
+    fl.type = 'lowpass'; fl.frequency.value = lpF;
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(fl); fl.connect(g); g.connect(musicGain); o.start(t); o.stop(t + dur + 0.02);
+  }
+  function tickTune() {
+    if (!actx || !musicGain || sndMode !== 0) return;
+    var stepDur = 0.165;
+    while (tuneNext < actx.currentTime + 0.14) {
+      var i = tuneStep % MEL.length, m = MEL[i], b = BAS[i];
+      if (m) tuneNote(m, tuneNext, stepDur * 0.85, 'triangle', 0.11, 2400);
+      if (b) tuneNote(b, tuneNext, stepDur * 1.1, 'sawtooth', 0.075, 480);
+      if (i % 2 === 1) tuneNote(900 + (i % 4) * 140, tuneNext, 0.03, 'square', 0.015, 1600);
+      tuneNext += stepDur; tuneStep++;
+    }
+    var duck = performance.now() < mumbleUntil ? 0.28 : 1;
+    musicGain.gain.setTargetAtTime(0.55 * duck, actx.currentTime, 0.06);
+  }
+  function stopMusic() {
+    if (tuneTimer) { clearInterval(tuneTimer); tuneTimer = null; }
+  }
+  function syncMusic() {
+    if (!sndUnlocked || !actx) return;
+    var want = sndMode === 0 && state !== 'menu' && state !== 'call';
+    if (want) {
+      if (!musicGain) { musicGain = actx.createGain(); musicGain.gain.value = 0.55; musicGain.connect(actx.destination); }
+      if (!tuneTimer) { tuneNext = actx.currentTime + 0.04; tuneTimer = setInterval(tickTune, 40); }
+    } else stopMusic();
+  }
+  function playVoice() {}
+  // ---- cartoon scrambled voice: Charlie Brown trombone, stage-whispers, Stanley rumble
+  function mumble(kind, text) {
+    if (sndMode === 2 || !actx) return;
+    if (actx.state === 'suspended') actx.resume();
+    var raw = (text || ''), plain = raw.replace(/<[^>]+>/g, '').trim();
+    if (!plain || /^\*.*\*$/.test(plain)) return;
+    var whisper = /whisper|quietly|hissing/i.test(raw);
+    var isPhone = chatMode === 'call' && (kind === 'them' || kind === 'cust');
+    var words = plain.replace(/\([^)]*\)/g, '').trim().split(/\s+/).filter(Boolean).slice(0, 7);
+    if (!words.length) words = ['hmm'];
+    var base = kind === 'cust' ? 320 : kind === 'shug' ? 100 : kind === 'me' ? 195 : 160;
+    var t = actx.currentTime + 0.01;
+    try {
+      for (var i = 0; i < words.length; i++) {
+        var wd = words[i], last = i === words.length - 1;
+        var q = wd.indexOf('?') >= 0, bang = wd.indexOf('!') >= 0, comma = /[,—…]/.test(wd);
+        var dur = Math.min(0.17, 0.06 + wd.length * 0.011) * (last ? 1.2 : 1);
+        var o = actx.createOscillator(), fl = actx.createBiquadFilter(), g = actx.createGain();
+        o.type = kind === 'cust' ? (whisper ? 'sine' : 'triangle') : 'sawtooth';
+        var swing = Math.sin(i * 5.3 + plain.length) * (kind === 'cust' ? 0.16 : 0.13);
+        var f0 = base * (1 + swing);
+        var f1 = q ? f0 * 1.26 : bang ? f0 * 1.14 : last ? f0 * 0.84 : f0 * (i % 2 ? 1.1 : 0.91);
+        o.frequency.setValueAtTime(f0, t);
+        o.frequency.exponentialRampToValueAtTime(Math.max(60, f1), t + dur);
+        if (kind === 'shug') { // gentle gruff rumble vibrato
+          var lfo = actx.createOscillator(), lg = actx.createGain();
+          lfo.frequency.value = 17; lg.gain.value = 7;
+          lfo.connect(lg); lg.connect(o.frequency); lfo.start(t); lfo.stop(t + dur + 0.02);
+        }
+        fl.type = 'bandpass';
+        var fLo = isPhone ? 760 : whisper ? 1600 : base * 2.3;
+        var fHi = isPhone ? 1550 : whisper ? 2600 : base * 4.1;
+        fl.frequency.setValueAtTime(fLo, t);
+        fl.frequency.exponentialRampToValueAtTime(fHi, t + dur * 0.45);
+        fl.frequency.exponentialRampToValueAtTime(fLo * 0.9, t + dur);
+        fl.Q.value = isPhone ? 4.2 : whisper ? 4.5 : 2.8;
+        var vol = whisper ? 0.08 : isPhone ? 0.14 : kind === 'shug' ? 0.16 : 0.12;
+        g.gain.setValueAtTime(0.001, t); g.gain.linearRampToValueAtTime(vol, t + 0.012);
+        g.gain.setValueAtTime(vol * 0.85, t + dur * 0.65);
+        g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        o.connect(fl); fl.connect(g); g.connect(actx.destination);
+        o.start(t); o.stop(t + dur + 0.015);
+        t += dur + (comma ? 0.09 : 0.028);
+      }
+      mumbleUntil = Math.max(mumbleUntil, performance.now() + (t - actx.currentTime) * 1000);
+    } catch (e) {}
+  }
+  function drawWave(t) {
+    var show = state === 'call' && elChat.className.indexOf('hide') < 0;
+    waveCv.className = show ? 'on' : '';
+    if (!show) return;
+    var w = waveCv.width, h = waveCv.height, mid = h / 2;
+    waveCtx.clearRect(0, 0, w, h);
+    var talking = performance.now() < mumbleUntil || !!elLog.querySelector('.typing');
+    var amp = calm ? (talking ? 6 : 2) : (talking ? 13 : 2.5);
+    waveCtx.strokeStyle = talking ? '#5ce67a' : 'rgba(159,224,168,.5)';
+    waveCtx.lineWidth = 3; waveCtx.lineCap = 'round'; waveCtx.beginPath();
+    for (var x = 4; x <= w - 4; x += 3) {
+      var env = Math.sin(((x - 4) / (w - 8)) * Math.PI);
+      var y = mid + (Math.sin(x * 0.17 + t * 0.022) * 0.65 + Math.sin(x * 0.31 - t * 0.035) * 0.35) * amp * env;
+      if (x === 4) waveCtx.moveTo(x, y); else waveCtx.lineTo(x, y);
+    }
+    waveCtx.stroke();
+  }
+  sndBtn.addEventListener('click', function () {
+    sndMode = (sndMode + 1) % 3; updateSndBtn();
+    if (sndMode < 2) { audio(); beep(660, 0.08, 'triangle', 0.14); syncMusic(); }
+    else { stopRing(); stopMusic(); }
+  });
+  window.addEventListener('pointerdown', function () { audio(); }, { passive: true });
+  window.addEventListener('keydown', function () { audio(); }, { passive: true });
+
+  function audio() {
+    sndUnlocked = true;
+    if (sndMode === 2) return;
+    if (!actx) { try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (err) { actx = null; } }
+    if (actx && actx.state === 'suspended') actx.resume();
+    syncMusic();
+  }
+  function beep(f, d, type, vol) {
+    if (sndMode === 2 || !actx) return;
+    if (actx.state === 'suspended') actx.resume();
+    try {
+      var o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime;
+      o.type = type || 'triangle'; o.frequency.value = f;
+      g.gain.setValueAtTime(Math.min(0.4, (vol || 0.12) * 1.6), t); g.gain.exponentialRampToValueAtTime(0.001, t + d);
+      o.connect(g); g.connect(actx.destination); o.start(); o.stop(t + d);
+    } catch (e) {}
+  }
+  function toast(t, bad) { elToast.innerHTML = t; elToast.className = bad ? 'on bad' : 'on'; toastT = Math.max(1300, t.length * 45); }
+  function rnd(seed) { var x = Math.sin(seed * 127.1) * 43758.5453; return x - Math.floor(x); }
+  function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+  function inRoom(r, c) { return r >= 0 && c >= 0 && r < rows && c < cols && cells[r][c]; }
+  function clockStr() { var m = Math.floor(clockMin), h = Math.floor(m / 60) % 24; return h + ':' + ('0' + (m % 60)).slice(-2); }
+  function moodStr() { var n = Math.round(Math.max(0, Math.min(100, mood)) / 20); return 'Kettle-o-meter: ' + '☕'.repeat(n) + '▫'.repeat(5 - n); }
+  function bump(n) { if (!calm) shake = n; }
+
+  function layout() {
+    DPR = Math.min(window.devicePixelRatio || 1, 3);
+    var oW = W, oH = H;
+    W = app.clientWidth; H = app.clientHeight;
+    if (GD && oW && (oW !== W || oH !== H)) { // keep the garden in place if the screen turns or resizes
+      var fx = W / oW, fy = H / oH, sc = function (o) { if (o) { o.x *= fx; o.y *= fy; } };
+      GD.x *= fx; GD.y *= fy; GD.lpx *= fx; GD.lpy *= fy; if (GD.tx != null) { GD.tx *= fx; GD.ty *= fy; }
+      GD.prints.forEach(sc); GD.gnomes.forEach(sc); sc(GD.man);
+    }
+    cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+    VX = Math.round(W * 0.27); GY = Math.round(H * 0.6);
+    if (!cells) return;
+    var top = 150, bot = 120;
+    cs = Math.floor(Math.min((W - 36) / cols, (H - top - bot) / rows, 70));
+    ox = Math.round((W - cs * cols) / 2); oy = Math.round(top + (H - top - bot - cs * rows) / 2);
+  }
+  window.addEventListener('resize', layout);
+
+  // ---------- cards ----------
+  function showCard(o) {
+    elCard.className = 'card' + (o.cls ? ' ' + o.cls : '');
+    panel.className = o.low ? 'low' : '';
+    elTitle.innerHTML = o.title || '';
+    elStars.style.display = o.stars != null ? 'block' : 'none';
+    if (o.stars != null) elStars.innerHTML = '★★★'.slice(0, o.stars) + '<i>' + '★★★'.slice(o.stars) + '</i>';
+    elMsg.innerHTML = o.msg || ''; elSub.innerHTML = o.sub || ''; elSub.style.display = o.sub ? '' : 'none';
+    elBtns.innerHTML = '';
+    o.buttons.forEach(function (b, i) {
+      var e = document.createElement('button'); e.innerHTML = b[0];
+      if (i > 0 && !o.even) e.className = 'alt';
+      e.addEventListener('click', function () { audio(); b[1](); });
+      elBtns.appendChild(e);
+    });
+  }
+  function hidePanel() { panel.className = 'hide'; }
+
+  // ---------- the chat: bubbles, typing dots, reply chips ----------
+  var elChat = document.getElementById('chat'), elLog = document.getElementById('log'), elChips = document.getElementById('chips');
+  var elChatWho = document.getElementById('chatWho'), elChatMood = document.getElementById('chatMood');
+  var chatTok = 0, nagT = null, declines = 0, chatMode = 'speech';
+  function chatOpen(who, mode) {
+    chatTok++; clearNag();
+    chatMode = mode || (who.indexOf('📞') >= 0 ? 'call' : (who.indexOf('💬') >= 0 || who.indexOf('📵') >= 0) ? 'sms' : 'speech');
+    elChat.className = chatMode; elLog.innerHTML = ''; elChips.innerHTML = ''; elChatWho.innerHTML = who; chatMood();
+  }
+  function chatClose() { chatTok++; clearNag(); elChat.className = 'hide'; }
+  function chatMood() { elChatMood.textContent = moodStr().replace('Kettle-o-meter: ', ''); }
+  function bubble(cls, html, who) {
+    var d = document.createElement('div'); d.className = 'b ' + cls;
+    d.innerHTML = (who ? '<span class="who">' + who + '</span>' : '') + html;
+    elLog.appendChild(d); elLog.scrollTop = elLog.scrollHeight; return d;
+  }
+  function blip(cls) {
+    if (cls === 'me') beep(720, 0.05, 'sine', 0.04);
+    else if (cls === 'up') { beep(660, 0.08); setTimeout(function () { beep(990, 0.1); }, 80); }
+    else if (cls === 'down') beep(150, 0.25, 'sawtooth', 0.08);
+    else beep(480, 0.05, 'sine', 0.04);
+  }
+  // lines: [kind, html, who]. kind: them (office), cust, me, sys, up, down
+  function says(lines, cb) {
+    var tok = chatTok, i = 0;
+    (function next() {
+      if (tok !== chatTok) return;
+      if (i >= lines.length) { if (cb) cb(); return; }
+      var L = lines[i++], k = L[0];
+      if (k === 'me' || k === 'sys' || k === 'up' || k === 'down') {
+        var meWho = (chatMode === 'call' && k === 'me') ? 'YOU' : null;
+        bubble(k === 'up' || k === 'down' ? 'sys ' + k : k, L[1], meWho);
+        if (k === 'me' && chatMode !== 'sms') mumble('me', L[1]); else blip(k);
+        setTimeout(next, k === 'me' ? 420 : 480); return;
+      }
+      var spk = L[2] || (chatMode === 'call' ? (k === 'them' ? 'THE OFFICE' : k === 'cust' ? 'CUSTOMER' : null) : null);
+      if (chatMode === 'speech') {
+        var waitS = calm ? 180 : Math.min(950, 320 + L[1].replace(/<[^>]+>/g, '').length * 10);
+        setTimeout(function () {
+          if (tok !== chatTok) return;
+          bubble(k, L[1], spk); mumble(k, L[1]); setTimeout(next, 320);
+        }, waitS);
+        return;
+      }
+      var ty = bubble(k + ' typing', '<span></span><span></span><span></span>');
+      var wait = calm ? 250 : Math.min(1300, 380 + L[1].replace(/<[^>]+>/g, '').length * 14);
+      setTimeout(function () {
+        if (tok !== chatTok) return;
+        ty.className = 'b ' + k; ty.innerHTML = (spk ? '<span class="who">' + spk + '</span>' : '') + L[1];
+        elLog.scrollTop = elLog.scrollHeight;
+        if (chatMode === 'call') mumble(k, L[1]); else blip(k);
+        setTimeout(next, 360);
+      }, wait);
+    })();
+  }
+  function ask(opts, nags, nagKind, timer) {
+    var tok = chatTok; elChips.innerHTML = '';
+    opts.forEach(function (o) {
+      var b = document.createElement('button'); b.innerHTML = o[0];
+      b.addEventListener('click', function () { if (tok !== chatTok) return; audio(); clearNag(); elChips.innerHTML = ''; o[1](); });
+      elChips.appendChild(b);
+    });
+    elLog.scrollTop = elLog.scrollHeight;
+    clearNag(); var n = 0;
+    if (nags) nagT = setInterval(function () {
+      if (tok !== chatTok || n >= nags.length) { clearNag(); return; }
+      var nt = nags[n++]; bubble(nagKind || 'them', nt); if (chatMode !== 'sms') mumble(nagKind || 'them', nt); else blip('them');
+    }, 5500);
+    if (timer) { // a countdown: dither and the choice is made for you
+      var bar = document.createElement('div'); bar.className = 'tbar'; bar.innerHTML = '<span>' + (timer.label || 'Quick!') + '</span><i></i>';
+      elChips.insertBefore(bar, elChips.firstChild);
+      var fill = bar.lastChild, left = timer.secs;
+      setTimeout(function () { fill.style.transition = 'width ' + timer.secs + 's linear'; fill.style.width = '0%'; }, 30);
+      var tk = setInterval(function () {
+        if (tok !== chatTok || !elChips.contains(bar)) { clearInterval(tk); return; }
+        left--; beep(left <= 1 ? 1200 : 900, 0.04, 'square', 0.04);
+        if (left <= 0) { clearInterval(tk); clearNag(); elChips.innerHTML = ''; timer.fn(); }
+      }, 1000);
+    }
+  }
+  function clearNag() { if (nagT) clearInterval(nagT); nagT = null; }
+  function shift(n, extra) { mood += n; chatMood(); return [n >= 0 ? 'up' : 'down', '☕ ' + (n >= 0 ? '+' : '') + n + (extra || '')]; }
+
+  function menu() {
+    state = 'menu'; elHud.style.display = 'none'; D = newDrive(); chatClose();
+    showCard({ title: 'Stretch Goals<small>A carpet-fitting simulator.</small>',
+      msg: 'You fit carpets for<br><b>Aye Right Flooring</b><br>67 Nae Square<br>Auchtergripper<br><br>The office books the jobs.<br>The office tells you nothing.',
+      sub: '<span id="excuse"></span>',
+      buttons: [['Start the shift', function () { jobIdx = 0; lap = 0; totalStars = 0; startJob(); }]] });
+    var ex = document.getElementById('excuse'), n = Math.floor(Math.random() * EXCUSES.length);
+    (function tickEx() {
+      if (state !== 'menu' || !document.getElementById('excuse')) return;
+      ex.innerHTML = 'Today\'s excuse: <i>' + EXCUSES[n++ % EXCUSES.length] + '</i>'; setTimeout(tickEx, 2600);
+    })();
+  }
+  var EXCUSES = ['Traffic on Anderson Drive.', 'The van wouldn\'t start.', 'Sat nav sent me to Dundee.', 'The office said Tuesday.', 'A seagull had my pie.',
+    'Wrong Cults.', 'Stuck behind a tractor at the Bridge of Dee.', 'Stanley needed a lift.', 'Waiting on door bars since March.', 'It\'s still technically the morning somewhere.'];
+  var noteT = null, shugLast = false, unreadN = 1428, nextTextIn = 11, textIdx = 0;
+  var elUnread = document.getElementById('unread');
+  function bumpUnread() {
+    unreadN++;
+    elUnread.textContent = '💬 ' + unreadN.toLocaleString();
+    elUnread.className = 'on pop';
+    setTimeout(function () { if (elUnread.className.indexOf('on') >= 0) elUnread.className = 'on'; }, 220);
+  }
+  function note(html) {
+    var el = document.getElementById('note'); el.innerHTML = html; el.className = 'on';
+    if (html.indexOf('YOU</b>') < 0) bumpUnread();
+    beep(1046, 0.06, 'sine', 0.05); setTimeout(function () { beep(1318, 0.08, 'sine', 0.05); }, 80);
+    clearTimeout(noteT); noteT = setTimeout(function () { el.className = ''; }, 2800);
+  }
+  var SHIFT_TEXTS = [
+    ['THE OFFICE', 'Can you pick up silver door bars on the way? We forgot to order them.'],
+    ['THE OFFICE', 'Mrs Smith phoned — pop back and re-stretch her hall? Just 5 mins.'],
+    ['STANLEY', 'Homer in Torry tonight, £90 cash. You in?'],
+    ['MRS SMITH', 'Hiya, it\'s Mrs Smith from Tuesday — there\'s a wee ripple by the radiator.'],
+    ['THE OFFICE', 'Can you squeeze in a measure in Dyce on your way back?'],
+    ['THE YARD', 'Your van\'s MOT was due yesterday btw.'],
+    ['STANLEY', 'Mate\'s auntie needs a bathroom vinyl. Cash. Easy.'],
+    ['THE OFFICE', 'Did you take the good Stanley knife? Boss is looking for it.'],
+    ['THE OFFICE', 'Have you got gripper? We\'re out of gripper.'],
+    ['STANLEY', 'Left my knee kicker in your van, drop it at the pub after?'],
+    ['THE OFFICE', 'Boss says no overtime this week.'],
+    ['THE OFFICE', 'She\'s asking if you\'ll do her stairs too. For free.']
+  ];
+  function tickTexts(dt) {
+    var active = state === 'garden' || state === 'shove' || state === 'play' || state === 'door' || state === 'waste';
+    elUnread.style.display = state === 'menu' || state === 'over' ? 'none' : 'flex';
+    if (!active) return;
+    nextTextIn -= dt;
+    if (nextTextIn <= 0) {
+      var m = SHIFT_TEXTS[textIdx++ % SHIFT_TEXTS.length];
+      note('💬 <b>' + m[0] + '</b><br>' + m[1]);
+      nextTextIn = 12 + Math.random() * 6;
+    }
+  }
+  var OFFICE_NOTES = ['She wants to know if you\'re bringing the carpet.', 'Can you do a quote in Dyce after? It\'s on your way.',
+    'Customer says the dog\'s friendly.', 'Have you got door bars? We forgot to order door bars.',
+    'Mrs Smith phoned — pop back and re-stretch her hall? Just 5 mins.', 'Boss says no overtime this week.',
+    'She\'s asking if you\'ll do her stairs too. For free.', 'Did you take the good Stanley knife? The boss is looking for it.'];
+
+  // ---------- the phone call ----------
+  function startJob() {
+    loadJob(); mood = 50; penalty = 0; atDoor = false; flags = { dunts: 0, gnomes: 0 }; lastResp = ''; declines = 0;
+    clockMin = CALLS[jobIdx].at; D = newDrive(); state = 'call'; elHud.style.display = 'none'; hidePanel();
+    chatClose(); callScreen();
+  }
+  // ---- the incoming call, slide to answer like a real phone
+  var elCs = document.getElementById('callScr'), knob = document.getElementById('knob'), slTxt = document.getElementById('slTxt'), slider = document.getElementById('slider');
+  var elCsReplies = document.getElementById('csReplies'), sl = { on: false, x0: 0, dx: 0 };
+  function callScreen() {
+    syncMusic();
+    elCs.className = ''; elCsReplies.className = 'hide';
+    document.getElementById('csTime').textContent = clockStr();
+    document.getElementById('csDate').textContent = declines ? declines + (declines > 1 ? ' missed calls' : ' missed call') + ' from THE OFFICE' : 'You\'re having your piece in the van';
+    document.getElementById('csSub').textContent = declines >= 2 ? 'calling again… and again…' : 'mobile';
+    document.getElementById('csBtns').className = 'cs-btns' + (declines >= 2 ? ' hide' : '');
+    slTxt.textContent = declines >= 2 ? 'slide to answer. Go on.' : 'slide to answer';
+    knob.className = ''; knob.style.transform = ''; slTxt.style.opacity = 1;
+    ring(); if (navigator.vibrate) try { navigator.vibrate([400, 200, 400]); } catch (e) {}
+  }
+  function slMax() { return slider.clientWidth - 64; }
+  knob.addEventListener('pointerdown', function (e) { e.preventDefault(); audio(); sl.on = true; sl.x0 = e.clientX - sl.dx; knob.className = ''; try { knob.setPointerCapture(e.pointerId); } catch (er) {} });
+  knob.addEventListener('pointermove', function (e) {
+    if (!sl.on) return;
+    sl.dx = Math.max(0, Math.min(slMax(), e.clientX - sl.x0));
+    knob.style.transform = 'translateX(' + sl.dx + 'px)'; slTxt.style.opacity = 1 - sl.dx / slMax();
+  });
+  function slUp() {
+    if (!sl.on) return; sl.on = false;
+    if (sl.dx > slMax() * 0.8) { sl.dx = 0; elCs.className = 'hide'; answer(); }
+    else { sl.dx = 0; knob.className = 'back'; knob.style.transform = ''; slTxt.style.opacity = 1; }
+  }
+  knob.addEventListener('pointerup', slUp); knob.addEventListener('pointercancel', slUp);
+  document.getElementById('csRemind').addEventListener('click', function () { audio(); decline(); });
+  document.getElementById('csMsg').addEventListener('click', function () {
+    audio(); elCsReplies.innerHTML = '';
+    [['Can\'t talk, I\'m driving.', 'You\'re no\' driving. The tracker says you\'re parked at the chippy.'],
+     ['On my way!', 'That\'s what you said at 11.'],
+     ['👍', 'Don\'t you thumbs-up me.']].forEach(function (r) {
+      var b = document.createElement('button'); b.textContent = r[0];
+      b.addEventListener('click', function () {
+        stopRing(); elCs.className = 'hide'; declines++; chatOpen('💬 THE OFFICE');
+        says([['me', r[0]], ['sys', 'Delivered'], ['them', r[1]], ['sys', '📞 THE OFFICE is calling…']], function () { setTimeout(function () { chatClose(); callScreen(); }, 900); });
+      });
+      elCsReplies.appendChild(b);
+    });
+    elCsReplies.className = '';
+  });
+  function phoneBuzz(dur) {
+    if (sndMode === 2 || !actx) return;
+    if (actx.state === 'suspended') actx.resume();
+    try {
+      var t = actx.currentTime, o = actx.createOscillator(), o2 = actx.createOscillator(), lfo = actx.createOscillator();
+      var lg = actx.createGain(), f = actx.createBiquadFilter(), g = actx.createGain();
+      o.type = 'sawtooth'; o.frequency.value = 148;
+      o2.type = 'square'; o2.frequency.value = 310;
+      f.type = 'bandpass'; f.frequency.value = 290; f.Q.value = 1.2;
+      lfo.type = 'sine'; lfo.frequency.value = 26; lg.gain.value = 0.11;
+      g.gain.setValueAtTime(0.001, t); g.gain.linearRampToValueAtTime(0.26, t + 0.02);
+      g.gain.setValueAtTime(0.26, t + dur - 0.03); g.gain.linearRampToValueAtTime(0.001, t + dur);
+      lfo.connect(lg); lg.connect(g.gain);
+      o.connect(f); o2.connect(f); f.connect(g); g.connect(actx.destination);
+      o.start(t); o2.start(t); lfo.start(t); o.stop(t + dur); o2.stop(t + dur); lfo.stop(t + dur);
+    } catch (e) {}
+  }
+  var buzzT = null;
+  function ring() {
+    stopRing();
+    function pulse() {
+      if (state !== 'call' || elCs.className.indexOf('hide') >= 0) { stopRing(); return; }
+      phoneBuzz(0.36); if (!calm) elCs.classList.add('buzz');
+      if (navigator.vibrate) try { navigator.vibrate([360, 140, 360]); } catch (e) {}
+      buzzT = setTimeout(function () {
+        elCs.classList.remove('buzz');
+        if (state !== 'call' || elCs.className.indexOf('hide') >= 0) return;
+        buzzT = setTimeout(function () {
+          if (state !== 'call' || elCs.className.indexOf('hide') >= 0) return;
+          phoneBuzz(0.36); if (!calm) elCs.classList.add('buzz');
+          buzzT = setTimeout(function () { elCs.classList.remove('buzz'); }, 360);
+        }, 140);
+      }, 360);
+    }
+    pulse();
+    ringTimer = setInterval(pulse, 1950);
+  }
+  function stopRing() {
+    if (ringTimer) clearInterval(ringTimer); ringTimer = null;
+    if (buzzT) clearTimeout(buzzT); buzzT = null;
+    elCs.classList.remove('buzz');
+    if (navigator.vibrate) try { navigator.vibrate(0); } catch (e) {}
+  }
+  function decline() {
+    stopRing(); elCs.className = 'hide'; declines++; chatOpen('📵 Missed call');
+    says([['sys', declines === 1 ? '<i>You hit Remind Me. You take another bite of your piece.</i>' : '<i>Remind Me again. Bold.</i>'],
+          ['sys', '📵 Missed call: THE OFFICE (' + (declines === 1 ? 2 : 5) + ')']], function () { setTimeout(function () { chatClose(); callScreen(); }, 700); });
+  }
+  function answer() {
+    stopRing(); elCs.className = 'hide'; chatOpen('📞 THE OFFICE');
+    playVoice('office');
+    var c = CALLS[jobIdx], lines = [];
+    lines.push(['them', declines ? 'FINALLY. Why are you no\' answering your phone?' : 'Aye, it\'s the office.']);
+    if (shugLast) { lines.push(['them', 'Getting blades, aye? Funny, you\'ve bought blades six times this week. And was that Stanley in your van?']); shugLast = false; }
+    lines.push(['them', c.line]);
+    says(lines, function () { callChoices(false); });
+  }
+  function callChoices(asked) {
+    var c = CALLS[jobIdx], o = [];
+    if (!asked) o.push(['What\'s the job?', function () { says([['me', 'What\'s the job, like?'], ['them', c.job]], function () { callChoices(true); }); }]);
+    o.push(['I\'ll phone her myself', function () {
+      says([['me', 'I\'ll give her a ring.'], ['sys', '<i>📞 Ring ring…</i>'], ['cust', 'FINALLY.', 'Customer'],
+            ['cust', 'I\'ve been in since seven. I\'ve no\' even been to the toilet in case I missed you.', 'Customer'],
+            ['me', 'Ten minutes. Promise.'], ['cust', 'Mm-hm.', 'Customer'], shift(12, ' · −3s')],
+        function () { penalty += 3; setTimeout(drive, 700); });
+    }]);
+    o.push(['"On my way!"', function () {
+      says([['me', 'On my way! Five minutes.'], ['them', 'You\'ve no\' left the yard, have you.'], ['me', '…'], shift(-6)],
+        function () { setTimeout(drive, 700); });
+    }]);
+    ask(o, ['Hello?', 'You there?', 'She\'s phoned again.', 'Hello??'], 'them');
+  }
+
+  // ---------- the drive (Scurries' flap, on four wheels) ----------
+  function newDrive() { return { t: 0, h: 0, vh: 0, ground: true, scroll: 0, speed: 0, obs: [], next: 1.0, inv: 0, pie: true, squash: 0, house: null, arrived: false, shug: null, shugAt: 0, stopFor: 0, notes: [] }; }
+  function drive(resp) {
+    chatClose(); hidePanel(); state = 'drive'; D = newDrive(); D.speed = 240; syncMusic();
+    elHud.style.display = ''; elStagesWrap.style.display = 'none';
+    elJob.textContent = 'To: ' + job.where; elTime.textContent = clockStr(); elTime.className = '';
+    elHint.innerHTML = '<b>Tap</b> to hop the van. Mind the gulls.';
+    stopBtn.style.display = 'none';
+    if (typeof resp === 'string') toast(resp);
+    if ((jobIdx === 0 && lap === 0) || Math.random() < 0.6) D.shugAt = 2.6;
+    var a = Math.floor(Math.random() * OFFICE_NOTES.length), b;
+    do { b = Math.floor(Math.random() * OFFICE_NOTES.length); } while (b === a);
+    D.notes = [[0.7, 'THE OFFICE', OFFICE_NOTES[a]]];
+    if (D.shugAt) D.notes.push([1.6, 'STANLEY (workmate)', 'Just finishing a homer on the way. Pull in and grab us?']);
+    D.notes.push([4.6, 'THE OFFICE', OFFICE_NOTES[a].indexOf('dog') >= 0 ? 'Ignore last message. The dog is NOT friendly.' : OFFICE_NOTES[b]]);
+  }
+  function pickShug() {
+    if (!D || !D.shug || D.shug.st !== 'wait') return;
+    var tok = jobToken;
+    D.shug.st = 'board'; D.stopFor = 1.2; flags.shug = true; clockMin += 6;
+    stopBtn.style.display = 'none';
+    D.obs = D.obs.filter(function (o) { return o.x > VX + 280 || o.x < VX - 60; });
+    elHint.innerHTML = '<b>Tap</b> to hop the van. Mind the gulls.';
+    toast('"Cheers! Just finished a homer. £80 cash." <small>+6 mins</small>');
+    playVoice('shug_homer');
+    beep(660, 0.1); setTimeout(function () { beep(880, 0.12); }, 90);
+    setTimeout(function () { if (tok === jobToken && state === 'drive') note('💬 <b>THE OFFICE</b><br>Tracker says you\'ve stopped. What are you doing?'); }, 1000);
+    setTimeout(function () { if (tok === jobToken && state === 'drive') { note('💬 <b>YOU</b><br>Just getting blades.'); playVoice('blades'); } }, 2900);
+  }
+  function drawShug(s, t) {
+    var x = s.x, fy = GY - 20;
+    if (s.hx != null) { // the house he just finished a homer in
+      var hx = s.hx, by = GY - 30;
+      ctx.fillStyle = '#4f555c'; ctx.beginPath(); ctx.moveTo(hx - 48, by - 76); ctx.lineTo(hx, by - 104); ctx.lineTo(hx + 48, by - 76); ctx.fill();
+      ctx.fillStyle = '#b4b2ac'; ctx.fillRect(hx - 42, by - 76, 84, 76);
+      ctx.fillStyle = '#2d5a7b'; ctx.fillRect(hx - 10, by - 42, 20, 42);
+      ctx.fillStyle = '#56636c'; ctx.fillRect(hx - 34, by - 64, 18, 18); ctx.fillRect(hx + 16, by - 64, 18, 18);
+    }
+    if (s.st === 'wait') {
+      ctx.strokeStyle = 'rgba(255,212,138,' + (0.45 + 0.35 * Math.sin(t * 0.01)) + ')'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.ellipse(x + 2, fy - 42, 32, 48, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = '#fff'; rr(x - 36, fy - 98, 76, 22, 7); ctx.fill();
+      ctx.fillStyle = '#2a1a0c'; ctx.font = '800 10px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('HOMER DONE!', x + 2, fy - 87);
+    }
+    ctx.fillStyle = '#b5523a'; rr(x + 2, fy - 44, 36, 8, 4); ctx.fill();
+    ctx.fillStyle = '#3a3f4a'; ctx.fillRect(x - 8, fy - 22, 7, 22); ctx.fillRect(x + 1, fy - 22, 7, 22);
+    ctx.fillStyle = '#f28c1b'; ctx.beginPath(); ctx.ellipse(x, fy - 36, 14, 17, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#eee'; ctx.fillRect(x - 14, fy - 38, 28, 3);
+    ctx.fillStyle = '#f1c9a5'; circ(x, fy - 58, 8);
+    ctx.fillStyle = '#4a4a4a'; ctx.beginPath(); ctx.arc(x, fy - 60, 8.5, Math.PI, 0); ctx.fill(); ctx.fillRect(x - 13, fy - 61, 8, 3);
+    var wave = s.st === 'wait' ? Math.sin(t * 0.014) * 5 : 0;
+    ctx.strokeStyle = '#f28c1b'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(x - 10, fy - 44); ctx.lineTo(x - 24, fy - 54 + wave); ctx.stroke();
+    ctx.fillStyle = '#f1c9a5'; circ(x - 25, fy - 56 + wave, 3.5);
+  }
+  function hop() {
+    if (state !== 'drive' || D.house) return;
+    if (D.h > 130) return;
+    D.vh = FLAP; D.ground = false; beep(330, 0.07, 'square', 0.05); setTimeout(function () { beep(440, 0.06, 'square', 0.04); }, 50);
+  }
+  function spawn() {
+    var k = Math.random(), x = W + 40;
+    if (D.t > 1.8 && k < 0.28) D.obs.push({ k: 'gull', x: x, base: 68 + Math.random() * 36, ph: Math.random() * 6 });
+    else if (k < 0.5) D.obs.push({ k: 'cone', x: x, w: 18, h: 24 });
+    else if (k < 0.75) D.obs.push({ k: 'pothole', x: x, w: 44 });
+    else D.obs.push({ k: 'barrier', x: x, w: 38, h: 30 });
+  }
+  function dunt(o, text) {
+    o.hit = true; D.inv = 0.9; penalty += 2; clockMin += 4; flags.dunts++; bump(9);
+    toast(text + ' <small>+4 mins</small>', true); beep(110, 0.3, 'sawtooth', 0.12);
+  }
+  function updateDrive(dt) {
+    var d = D, i, o;
+    if (d.speed > 120 || d.house) d.t += dt;
+    clockMin += dt * 1.1; d.inv = Math.max(0, d.inv - dt); d.squash = Math.max(0, d.squash - dt * 4);
+    while (d.notes.length && d.t >= d.notes[0][0]) { var nt = d.notes.shift(); note('💬 <b>' + nt[1] + '</b><br>' + nt[2]); }
+    if (d.house) { var dist = d.house.x - (VX - 30); d.speed = dist < 1 ? 0 : Math.min(240, dist * 2.5); }
+    else if (d.stopFor > 0) { d.stopFor -= dt; d.speed = Math.max(0, d.speed - 900 * dt); }
+    else if (d.speed < 240) d.speed = Math.min(240, d.speed + 380 * dt);
+    var mv = d.speed * dt; d.scroll += mv;
+    if (d.shugAt && d.t >= d.shugAt && !d.shug && !d.house) {
+      d.shug = { x: W + 40, hx: W + 54, st: 'wait' }; stopBtn.style.display = 'block';
+      elHint.innerHTML = '<b>Pull over</b> to pick up your workmate finishing a homer!';
+    }
+    if (d.shug) {
+      var sg = d.shug; sg.x -= mv; sg.hx -= mv;
+      if (sg.st === 'wait' && sg.x < VX - 50) { sg.st = 'gone'; stopBtn.style.display = 'none'; toast('Stanley waves his knee kicker at you.'); elHint.innerHTML = '<b>Tap</b> to hop the van. Mind the gulls.'; }
+      if (sg.st === 'board') {
+        var bx = VX + 6 - sg.x; d.stopFor = Math.max(d.stopFor, 0.15);
+        sg.x += (bx > 0 ? 1 : -1) * Math.min(Math.abs(bx), 120 * dt);
+        if (Math.abs(bx) < 3) { sg.st = 'in'; d.stopFor = 0.3; beep(90, 0.12, 'square', 0.1); }
+      }
+    }
+    d.vh -= G * dt; d.h += d.vh * dt;
+    if (d.h <= 0) { if (!d.ground && d.vh < -150) { d.squash = 1; beep(90, 0.08, 'triangle', 0.08); } d.h = 0; d.vh = 0; d.ground = true; }
+    if (!d.house) {
+      d.next -= dt;
+      if (d.t > DRIVE_LEN) d.house = { x: W + 40 };
+      else if (d.next <= 0 && d.stopFor <= 0) { spawn(); d.next = 0.75 + Math.random() * 0.6; }
+    } else d.house.x -= mv;
+    var vx0 = VX - 40, vx1 = VX + 40, vTop = d.h + 46;
+    for (i = d.obs.length - 1; i >= 0; i--) {
+      o = d.obs[i];
+      o.x -= mv + (o.k === 'gull' && !o.steal ? 70 * dt : 0);
+      if (o.k === 'gull') { o.hy = o.steal ? (o.hy + 110 * dt) : o.base + Math.sin(d.t * 3 + o.ph) * 10; }
+      if (o.x < -90 || (o.hy && o.hy > H)) { d.obs.splice(i, 1); continue; }
+      if (o.hit || d.inv > 0) continue;
+      if (o.k === 'pothole') {
+        if (d.h < 3 && (Math.abs(o.x - (VX - 24)) < o.w / 2 - 5 || Math.abs(o.x - (VX + 24)) < o.w / 2 - 5)) dunt(o, pick(['Pothole! Classic Aberdeen.', 'Pothole! There goes the tracking.']));
+      } else if (o.k === 'gull') {
+        if (o.x + 14 > vx0 && o.x - 14 < vx1 && o.hy - 8 < vTop && o.hy + 8 > d.h) {
+          o.hit = true;
+          if (d.pie) { d.pie = false; o.steal = true; penalty += 1; toast('A seagull\'s nicked your pie off the dashboard!', true); beep(900, 0.15, 'sawtooth', 0.06); }
+          else dunt(o, 'Gull in the windscreen!');
+        }
+      } else if (o.x + o.w / 2 > vx0 + 6 && o.x - o.w / 2 < vx1 - 6 && d.h < o.h - 3) {
+        dunt(o, o.k === 'cone' ? pick(['Dunt! That cone\'s coming with you.', 'Cone! Council will want that back.']) : 'Roadworks! Of course there\'s roadworks.');
+      }
+    }
+    if (d.house && d.speed === 0 && !d.arrived) {
+      d.arrived = true; toast('Arrived. ' + clockStr() + '. "Morning."');
+      setTimeout(function () { if (state === 'drive') doorScene(); }, 1100);
+    }
+    elTime.textContent = clockStr();
+  }
+
+  // ---------- at the door: a chat with the customer, a garden to cross, a wardrobe to shift ----------
+  function doorScene() { state = 'door'; elHud.style.display = 'none'; setTimeout(startGarden, 200); }
+  function gardenGo() { setTimeout(startGarden, 700); }
+  function afterHello() { if (flags.shug) shugBeat(shoes); else shoes(); }
+  function shugBeat(next) {
+    var pitch = function () {
+      says([['shug', 'Here, hen. Ye wantin\' yer stairs done an\' aw?', 'Stanley'], ['shug', 'Cash, mind. The office disnae need to know.', 'Stanley'],
+            ['cust', '<i>(to laptop)</i> Sorry, one second…'], ['cust', '<i>(whispering)</i> …How much?'], ['sys', '<i>The office will never know.</i>'], shift(6)], function () { flags.homer = true; next(); });
+    };
+    says([['sys', '<i>Stanley has followed you up the path. He\'s stretching. Loudly.</i>'], ['cust', '<i>(whispering)</i> And who\'s <i>he</i>?']], function () {
+      ask([
+        ['"He\'s my apprentice"', function () { says([['me', 'He\'s my apprentice.'], ['shug', 'Apprentice? I\'m fifty-three.', 'Stanley'], ['cust', 'Right.'], shift(-2)], pitch); }],
+        ['"Never seen him before"', function () { says([['me', 'Never seen him before in my life.'], ['shug', 'Charming. I bought you a pie on Tuesday.', 'Stanley'], ['cust', 'Hmm.']], pitch); }]
+      ], ['…', 'Well?'], 'cust');
+    });
+  }
+
+  // ---- ding dong: she's on a video call
+  var atDoor = false;
+  function drawDoorway(t) {
+    var i, j, cx = W * 0.5, top = H * 0.05, dw = W * 0.44, dh = H * 0.5, x0 = cx - dw / 2;
+    ctx.fillStyle = '#9a9ea3'; ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = 'rgba(50,50,50,.25)'; ctx.lineWidth = 1;
+    for (i = 0; i * 18 < H; i++) { ctx.beginPath(); ctx.moveTo(0, i * 18); ctx.lineTo(W, i * 18); ctx.stroke(); for (j = (i % 2) * 30; j < W; j += 60) { ctx.beginPath(); ctx.moveTo(j, i * 18); ctx.lineTo(j, i * 18 + 18); ctx.stroke(); } }
+    ctx.fillStyle = '#efe9dc'; ctx.fillRect(x0 - 10, top - 10, dw + 20, dh + 10);
+    var hg = ctx.createLinearGradient(0, top, 0, top + dh); hg.addColorStop(0, '#e9d8b8'); hg.addColorStop(1, '#c8b08a');
+    ctx.fillStyle = hg; ctx.fillRect(x0, top, dw, dh);
+    ctx.fillStyle = '#b49870'; ctx.fillRect(x0, top + dh * 0.62, dw, dh * 0.38);
+    // hallway picture & doorframe shadow
+    ctx.fillStyle = '#6b4d32'; ctx.fillRect(x0 + 12, top + 28, 30, 38); ctx.fillStyle = '#9bb2c2'; ctx.fillRect(x0 + 15, top + 31, 24, 32);
+    ctx.fillStyle = 'rgba(0,0,0,.14)'; ctx.fillRect(x0, top, 8, dh); ctx.fillRect(x0, top, dw, 7);
+    // panelled red door swung open
+    ctx.fillStyle = '#8e2a2a'; ctx.beginPath(); ctx.moveTo(x0 + dw, top); ctx.lineTo(x0 + dw + dw * 0.28, top - 8); ctx.lineTo(x0 + dw + dw * 0.28, top + dh + 8); ctx.lineTo(x0 + dw, top + dh); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = 'rgba(0,0,0,.22)'; ctx.lineWidth = 1.5; ctx.strokeRect(x0 + dw + 6, top + 16, dw * 0.16, dh * 0.32); ctx.strokeRect(x0 + dw + 6, top + dh * 0.56, dw * 0.16, dh * 0.3);
+    ctx.fillStyle = '#e8c25a'; circ(x0 + dw + dw * 0.22, top + dh * 0.52, 3.5); ctx.fillRect(x0 + dw + 8, top + dh * 0.52, 12, 3);
+    ctx.fillStyle = '#2a221c'; rr(x0 - 40, top + 28, 24, 22, 4); ctx.fill();
+    ctx.fillStyle = '#efe9dc'; ctx.font = '800 13px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('12', x0 - 28, top + 39);
+    var hy = top + dh * 0.27, m = mood >= 55 ? 1 : -1;
+    // bottom half: cosy pink tartan/polka-dot pyjama trousers (proper joined hips + drawstring)
+    var waist = hy + 90, legH = dh * 0.36;
+    ctx.fillStyle = '#e58aa8';
+    rr(cx - 28, waist, 56, 30, 10); ctx.fill(); // joined pelvis/hips
+    rr(cx - 28, waist + 18, 25, legH - 16, 8); ctx.fill(); // left leg
+    rr(cx + 3, waist + 18, 25, legH - 16, 8); ctx.fill(); // right leg
+    // stripes & polka dots across hips and legs
+    ctx.fillStyle = 'rgba(255,255,255,.35)';
+    ctx.fillRect(cx - 28, waist + 10, 56, 3);
+    circ(cx - 17, waist + 19, 2.5); circ(cx, waist + 16, 2.5); circ(cx + 17, waist + 19, 2.5);
+    for (i = 1; i < 4; i++) {
+      ctx.fillRect(cx - 28, waist + 10 + i * 22, 25, 3);
+      ctx.fillRect(cx + 3, waist + 10 + i * 22, 25, 3);
+      circ(cx - 20, waist + 20 + i * 22, 2.5); circ(cx - 10, waist + 15 + i * 22, 2.5);
+      circ(cx + 10, waist + 20 + i * 22, 2.5); circ(cx + 20, waist + 15 + i * 22, 2.5);
+    }
+    // subtle fly seam & white pyjama drawstring peeking below blazer
+    ctx.strokeStyle = 'rgba(130,45,75,.28)'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(cx, waist + 4); ctx.lineTo(cx, waist + 24); ctx.stroke();
+    ctx.strokeStyle = '#fff5f8'; ctx.lineWidth = 2; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(cx, waist + 5); ctx.quadraticCurveTo(cx - 5, waist + 12, cx - 7, waist + 16);
+    ctx.moveTo(cx, waist + 5); ctx.quadraticCurveTo(cx + 5, waist + 12, cx + 6, waist + 15); ctx.stroke();
+    // top half: smart navy office blazer, white blouse & lapels
+    ctx.fillStyle = '#26344a'; rr(cx - 34, hy + 24, 68, 70, 14); ctx.fill();
+    ctx.fillStyle = '#f5f4f0'; ctx.beginPath(); ctx.moveTo(cx - 12, hy + 24); ctx.lineTo(cx + 12, hy + 24); ctx.lineTo(cx, hy + 60); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#1b2638';
+    ctx.beginPath(); ctx.moveTo(cx - 14, hy + 24); ctx.lineTo(cx - 22, hy + 46); ctx.lineTo(cx, hy + 62); ctx.lineTo(cx - 10, hy + 24); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(cx + 14, hy + 24); ctx.lineTo(cx + 22, hy + 46); ctx.lineTo(cx, hy + 62); ctx.lineTo(cx + 10, hy + 24); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#d8b25a'; circ(cx - 3, hy + 72, 2.2); circ(cx - 3, hy + 84, 2.2);
+    // neck, bob hair (framing sides, not under chin) & head
+    ctx.fillStyle = '#e6b892'; ctx.fillRect(cx - 6, hy + 18, 12, 10);
+    ctx.fillStyle = '#7a4a2a'; rr(cx - 27, hy - 14, 54, 34, 14); ctx.fill();
+    ctx.fillStyle = '#f1c9a5'; circ(cx, hy, 22);
+    ctx.fillStyle = '#7a4a2a'; ctx.beginPath(); ctx.arc(cx, hy - 6, 24, Math.PI, 0); ctx.fill();
+    ctx.strokeStyle = '#222'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(cx, hy - 2, 28, Math.PI * 1.05, Math.PI * 1.95); ctx.stroke();
+    ctx.fillStyle = '#222'; rr(cx - 32, hy - 8, 8, 16, 3); ctx.fill(); rr(cx + 24, hy - 8, 8, 16, 3); ctx.fill();
+    ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(cx - 28, hy + 6); ctx.quadraticCurveTo(cx - 24, hy + 22, cx - 8, hy + 20); ctx.stroke(); ctx.fillStyle = '#222'; circ(cx - 7, hy + 20, 3);
+    ctx.fillStyle = '#111'; circ(cx - 9, hy - 2, 2.5); circ(cx + 9, hy - 2, 2.5);
+    ctx.strokeStyle = '#333'; ctx.lineWidth = 2; ctx.beginPath();
+    ctx.moveTo(cx - 15, hy - 10 - (m < 0 ? 0 : 2)); ctx.lineTo(cx - 5, hy - 8 + (m < 0 ? 2 : 0)); ctx.moveTo(cx + 15, hy - 10 - (m < 0 ? 0 : 2)); ctx.lineTo(cx + 5, hy - 8 + (m < 0 ? 2 : 0)); ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx + 2, hy + (m > 0 ? 6 : 16), 7, m > 0 ? 0.3 : Math.PI + 0.4, m > 0 ? Math.PI - 0.3 : -0.4); ctx.stroke();
+    var lx = cx + 14, ly = hy + 44, lw = 74, lh = 48;
+    ctx.save(); ctx.translate(lx, ly); ctx.rotate(-0.12);
+    ctx.fillStyle = 'rgba(130,200,255,.18)'; rr(-4, -4, lw + 8, lh + 8, 8); ctx.fill();
+    ctx.fillStyle = '#2b2f36'; rr(0, 0, lw, lh, 4); ctx.fill(); ctx.fillStyle = '#1b2a3a'; ctx.fillRect(4, 4, lw - 8, lh - 8);
+    for (i = 0; i < 4; i++) for (j = 0; j < 3; j++) {
+      if (i * 3 + j > 10) continue;
+      ctx.fillStyle = ['#7aa3c9', '#c98f7a', '#8fc97a', '#c9c27a', '#a37ac9'][(i + j * 2) % 5]; ctx.fillRect(6 + i * 16, 6 + j * 12.5, 14, 11);
+      ctx.fillStyle = '#f1c9a5'; circ(13 + i * 16, 11 + j * 12.5, 3);
+    }
+    ctx.fillStyle = '#e74c3c'; circ(lw - 7, 7, 2.2);
+    ctx.fillStyle = '#3a3f48'; ctx.fillRect(-4, lh, lw + 8, 5); ctx.restore();
+    ctx.fillStyle = '#26344a'; rr(lx - 10, ly + 6, 30, 12, 6); ctx.fill();
+    ctx.fillStyle = '#6b5a45'; ctx.fillRect(x0 + 10, top + dh - 4, dw - 20, 10);
+  }
+  function frontDoor() {
+    state = 'door'; atDoor = 'door'; elHud.style.display = 'none';
+    if (jobIdx > 0) { jobDoor(); return; }
+    chatOpen('🏠 The customer <small>· on a video call</small>');
+    setTimeout(function () { if (state === 'door' && jobIdx === 0) playVoice('morning'); }, 1500);
+    var lines = [['sys', '<i>Ding dong. The door opens. Headset on. Laptop under her arm. Eleven faces on the screen.</i>'],
+                 ['cust', '<i>(to laptop)</i> Sorry, one sec, everyone. It\'s the carpet man.'],
+                 ['cust', '<i>(whispering)</i> You\'re late. I was told <b>morning</b>.']];
+    if (flags.lawn) lines.push(['cust', '<i>(whispering)</i> And did you just walk across his lawn?']);
+    if (flags.shug) lines.push(['cust', flags.lawn ? '<i>(whispering)</i> The pair of you. Straight across it.' : '<i>(whispering)</i> Your pal walked straight across the lawn, by the way.'], shift(-4));
+    if (flags.gnomes) lines.push(['cust', '<i>(whispering)</i> And what happened to Wee Gordon?'], ['sys', '<i>Wee Gordon is a gnome. Wee Gordon is face down.</i>'], shift(-3 * flags.gnomes));
+    if (!flags.lawn && !flags.shug) lines.push(['cust', '<i>(whispering)</i> Nice to see someone using the path, at least.'], shift(4));
+    says(lines, function () {
+      ask([
+        ['Blame the office', function () { says([['me', 'Sorry, the office never tells us anything.'], ['cust', '<i>(whispering)</i> Aye, it\'s aye the office.'], ['cust', '<i>(to laptop)</i> No, not you, Margaret.'], shift(8)], afterHello); }],
+        ['"Traffic on Anderson Drive"', function () { says([['me', 'Traffic on Anderson Drive. Shocking.'], ['cust', '<i>(to laptop)</i> He says Anderson Drive.'], ['sys', '<i>Eleven people nod. Everybody knows Anderson Drive.</i>'], shift(5)], afterHello); }],
+        ['Wave at the laptop', function () { says([['me', '<i>*waves at the laptop*</i>'], ['sys', '<i>Eleven people wave back. One of them asks if you do laminate.</i>'], ['cust', '<i>(hissing)</i> Don\'t encourage them.'], shift(2)], afterHello); }],
+        ['Just nod. Say nothing.', function () { says([['me', '<i>*nods*</i>'], ['cust', '…Right.'], ['cust', '<i>*folds arms, still on mute*</i>'], shift(-10)], afterHello); }]
+      ], ['<i>(to laptop)</i> Sorry, you\'re breaking up…', '<i>(whispering)</i> Well?'], 'cust');
+    });
+  }
+  // ---- jobs 2 & 3: each has its own customer disaster so the jokes stay fresh
+  function jobDoor() {
+    var next = function () { if (flags.shug) shugBeat(oldFloor); else oldFloor(); };
+    var intro = [];
+    if (flags.lawn) intro.push(['cust', 'Did you just walk across the lawn?'], shift(-6));
+    if (flags.gnomes) intro.push(['cust', 'And mind Wee Gordon!'], shift(-3 * flags.gnomes));
+    if (jobIdx === 1) {
+      chatOpen('🏠 Ferryhill <small>· her man\'s "helping"</small>');
+      says(intro.concat([['sys', '<i>Her husband is waiting in the lounge with a spirit level. He\'s already nailed down gripper — facing the wrong way.</i>'],
+        ['cust', 'Saved you a job, lad! I used to fit carpets myself back in 1983.']]), function () {
+        ask([
+          ['Smile and quietly turn it round', function () { says([['me', 'Cheers! Looks great.'], ['sys', '<i>You quietly rip it up and redo it while he goes for tea.</i>'], shift(10, ' · −3s')], function () { penalty += 3; next(); }); }],
+          ['"Your pins are facing the wrong way"', function () { says([['me', 'The pins are pointing into the wall.'], ['cust', 'Are they? No they\'re not.'], ['sys', '<i>They definitely are.</i>'], shift(-8)], next); }],
+          ['Hand him the knee kicker', function () { says([['me', 'Fancy kicking the first corner?'], ['sys', '<i>He tries one kick. His knee goes. He goes back to the telly.</i>'], shift(4, ' · −1s')], function () { penalty += 1; next(); }); }]
+        ], ['Well, lad?'], 'cust');
+      });
+    } else {
+      chatOpen('🏠 Bieldside <small>· dinner at 5pm</small>');
+      says(intro.concat([['sys', '<i>Roast in the oven. Table set for twenty. It\'s already ' + clockStr() + '.</i>'],
+        ['cust', 'Thank goodness! Twenty guests at five — and could you be <b>really quiet</b>? The bairn\'s napping upstairs.']]), function () {
+        ask([
+          ['Tiptoe and tap gently', function () { says([['me', 'Quiet as a mouse.'], ['sys', '<i>*tap… tap…* (You still wake the bairn.)</i>'], shift(10, ' · −2s')], function () { penalty += 2; next(); }); }],
+          ['"A knee kicker isn\'t exactly silent"', function () { says([['me', 'A knee kicker\'s not really a whisper tool.'], ['cust', 'Just do your best. And be out by quarter to five!'], shift(-4)], next); }],
+          ['"I\'ll be done in ten minutes"', function () { says([['me', 'Ten minutes, easy.'], ['sys', '<i>Famous last words.</i>'], shift(4)], next); }]
+        ], ['The guests arrive at five!'], 'cust');
+      });
+    }
+  }
+  function shoes() {
+    var straightIn = function (late) {
+      flags.boots = true;
+      says((late ? [['sys', '<i>⏱ Too slow. You\'re already halfway down the hall.</i>']] : [['me', '<i>*straight in*</i>']]).concat([
+        ['sys', '<i>Size 11 prints. Cream carpet. A skip\'s worth of grit.</i>'], ['cust', 'Is that… is that <i>skip</i>?'],
+        ['cust', '<i>(to laptop)</i> Sorry, Margaret, I need to go on mute.'], shift(-20)]), furniture);
+    };
+    says([['cust', '<i>(whispering)</i> Cream carpet in the hall. Just so you know.'], ['sys', '<i>Your boots have been in a skip today.</i>']], function () {
+      ask([
+        ['Wipe them on the mat', function () { says([['me', '<i>*wipes boots on the mat. Properly. Both feet. Twice.*</i>'], ['sys', '<i>The mat said WELCOME. It now says WELC.</i>'], ['cust', '<i>(whispering)</i> Thank you.'], shift(4, ' · −1s')], function () { penalty += 1; furniture(); }); }],
+        ['Snap on the shoe covers', function () { says([['me', '<i>*snap* *snap*</i>'], ['cust', '<i>(whispering)</i> Ooh. Very professional.'], ['sys', '<i>Somebody on the call says you look like a surgeon.</i>'], shift(10, ' · −2s')], function () { penalty += 2; furniture(); }); }],
+        ['Straight in', function () { straightIn(false); }]
+      ], null, null, { secs: 4, label: 'Quick! She\'s watching your feet', fn: function () { straightIn(true); } });
+    });
+  }
+  // ---- the old carpet: still down. The man in the shop said you'd do it.
+  function oldCarpet() {
+    atDoor = 'carpet';
+    says([['sys', '<i>The old carpet is very much still down.</i>'], ['me', 'The old carpet\'s not up?'],
+          ['cust', 'The man in the shop said you\'d lift it.'], ['cust', 'And take it away.'], ['cust', '<i>(to laptop)</i> Sorry, carpet stuff.'],
+          ['sys', '<i>Nobody told you. Nobody ever tells you.</i>']], function () {
+      ask([
+        ['"Nae bother"', function () {
+          says([['me', 'Nae bother.'], ['sys', '<i>*rrrrrrip*</i>'], ['sys', '<i>Underneath: another carpet.</i>'], ['me', '…'], ['sys', '<i>Underneath that: lino. From 1974.</i>'], shift(10, ' · −6s')],
+            function () { penalty += 6; oldFloor(); });
+        }],
+        ['Phone the shop', function () {
+          says([['sys', '<i>📞 Ring ring…</i>'], ['them', 'Aye?', 'The shop'], ['me', 'Did you tell her we\'d lift the old carpet?'],
+                ['them', 'Did I say that?', 'The shop'], ['them', 'I don\'t remember saying that.', 'The shop'], ['them', 'Look, she\'s a good customer. Just do it.', 'The shop'],
+                ['sys', '<i>You\'re doing it.</i>'], shift(-3, ' · −8s')], function () { penalty += 8; oldFloor(); });
+        }],
+        ['"Uplift\'s extra"', function () {
+          says([['me', 'Uplift\'s extra, I\'m afraid.'], ['cust', 'The man in the shop said it was included.'], ['cust', '<i>(to laptop)</i> He\'s trying to charge me extra.'],
+                ['sys', '<i>Eleven people tut.</i>'], ['me', '…I\'ll just do it.'], shift(-15, ' · −6s')], function () { penalty += 6; oldFloor(); });
+        }]
+      ], ['<i>(to laptop)</i> Sorry, he\'s just standing there.', '<i>(whispering)</i> Well?'], 'cust');
+    });
+  }
+  function furniture() {
+    atDoor = 'packed';
+    says([['sys', '<i>You go through. The room is jam-packed.</i>'], ['sys', '<i>A wardrobe. A sofa. A piano. An exercise bike with a week\'s washing on it. A fish tank.</i>'],
+          ['cust', '<i>(whispering)</i> The guy in the shop said you\'d move the furniture.'], ['sys', '<i>He did not tell you. Nobody tells you anything.</i>']], function () {
+      ask([
+        ['"Nae bother, I\'ll shift it"', function () { says([['me', 'Nae bother. I\'ll shift it.'], ['cust', 'The wardrobe\'s solid oak. It was my mother\'s.'], ['cust', 'And mind the fish.']], function () { setTimeout(startShove, 500); }); }],
+        ['"We don\'t move furniture"', function () { says([['me', 'We don\'t actually move furniture.'], ['cust', 'Well, the guy in the shop said you did.'], ['cust', '<i>(to laptop)</i> Sorry, everyone, I need to phone the shop.'], ['sys', '<i>Ten minutes later, you\'re moving the furniture.</i>'], shift(-15, ' · −6s')], function () { penalty += 6; oldCarpet(); }); }],
+        ['"Could your loon help?"', function () { says([['me', 'Could your loon give us a hand?'], ['cust', 'LOON! DOWN HERE! NOW!'], ['sys', '<i>The loon arrives. Lifts one cushion. Goes back upstairs.</i>'], shift(4, ' · −4s')], function () { penalty += 4; oldCarpet(); }); }]
+      ], ['<i>(whispering)</i> Well?'], 'cust');
+    });
+  }
+  function afterShove(ok, moved) {
+    state = 'door'; elHud.style.display = 'none'; elChat.className = '';
+    penalty += ok ? 3 : 5;
+    var shugMoan = flags.shug ? [['shug', 'Ma back!', 'Stanley']] : [];
+    if (flags.shug && ok) playVoice('shug_back');
+    var stuck = ITEMS[Math.min(moved, ITEMS.length - 1)].name.replace(/ \(.*\)/, '').toLowerCase();
+    says(ok ? shugMoan.concat([['sys', '<i>Room cleared. Back gone. Hero.</i>'], ['cust', '<i>(to laptop)</i> Sorry, he\'s just moved a piano on his own.'], ['sys', '<i>Eleven people are impressed.</i>'], shift(14, ' · −3s')])
+            : [['sys', '<i>You got ' + moved + ' of ' + ITEMS.length + ' out. The ' + stuck + ' has won.</i>'], ['cust', 'Can you not just fit round it?'], ['me', '…Aye.'], shift(2, ' · −5s')], oldCarpet);
+  }
+  function oldFloor() {
+    atDoor = 'floor';
+    var skip = function (late) {
+      flags.skip = true;
+      says((late ? [['sys', '<i>⏱ You dithered. The underlay\'s already going down on top of it.</i>']] : [['me', '<i>(quietly)</i> Underlay\'ll hide that.'], ['cust', 'What was that?'], ['me', 'Nothing!']])
+        .concat([shift(-10, ' · +4s')]), function () { penalty -= 4; fitSoon(); });
+    };
+    says([['sys', '<i>Old carpet\'s finally up. Staples, grit, and a crisp packet from 1987.</i>']], function () {
+      ask([
+        ['Brush it properly', function () { says([['me', 'I\'ll give it a good sweep first.'], ['cust', 'Good. I\'ll be watching.'], shift(6)], fitSoon); }],
+        ['"Underlay\'ll hide it"', function () { skip(false); }]
+      ], null, null, { secs: 4, label: 'Quick! The clock\'s running', fn: function () { skip(true); } });
+    });
+  }
+  function fitSoon() { setTimeout(function () { chatClose(); startFit(); }, 900); }
+
+  // ---- the garden: drag the fitter to the door. The path is long. The lawn is right there.
+  var GD = null, SV = null;
+  function gardenGeom() {
+    var base = { gx0: W * 0.06, gx1: W * 0.94, gy0: H * 0.30, gy1: H * 0.93, door: [W * 0.5, H * 0.30], pond: null };
+    if (jobIdx === 1) { // Job 2: ridiculous S-bend zigzag
+      base.path = [
+        [W * 0.12, H * 0.80, W * 0.76, H * 0.075],
+        [W * 0.78, H * 0.56, W * 0.10, H * 0.315],
+        [W * 0.12, H * 0.56, W * 0.76, H * 0.075],
+        [W * 0.12, H * 0.30, W * 0.10, H * 0.335],
+        [W * 0.12, H * 0.30, W * 0.46, H * 0.075]
+      ];
+      base.gnomes = [[0.45, 0.81], [0.76, 0.70], [0.55, 0.57], [0.24, 0.57], [0.24, 0.43], [0.36, 0.365]];
+    } else if (jobIdx === 2) { // Job 3: posh Bieldside Koi pond detour
+      base.path = [
+        [W * 0.12, H * 0.80, W * 0.76, H * 0.075],
+        [W * 0.78, H * 0.68, W * 0.10, H * 0.195],
+        [W * 0.14, H * 0.68, W * 0.74, H * 0.065],
+        [W * 0.14, H * 0.30, W * 0.10, H * 0.445],
+        [W * 0.14, H * 0.30, W * 0.44, H * 0.075]
+      ];
+      base.pond = { x: W * 0.56, y: H * 0.51, rx: W * 0.21, ry: H * 0.10 };
+      base.gnomes = [[0.48, 0.81], [0.76, 0.75], [0.46, 0.69], [0.26, 0.55], [0.26, 0.40], [0.36, 0.365]];
+    } else { // Job 1: classic long C-path
+      base.path = [[W * 0.12, H * 0.80, W * 0.80, H * 0.075], [W * 0.82, H * 0.33, W * 0.10, H * 0.545], [W * 0.42, H * 0.30, W * 0.50, H * 0.075]];
+      base.gnomes = [[0.32, 0.81], [0.52, 0.81], [0.70, 0.81], [0.83, 0.64], [0.83, 0.47], [0.62, 0.365]];
+    }
+    return base;
+  }
+  function onPath(x, y) {
+    var p = gardenGeom().path;
+    for (var i = 0; i < p.length; i++) if (x >= p[i][0] && x <= p[i][0] + p[i][2] && y >= p[i][1] && y <= p[i][1] + p[i][3]) return true;
+    return false;
+  }
+  function startGarden() {
+    chatClose(); state = 'garden';
+    var gm = gardenGeom();
+    var gnomes = gm.gnomes.map(function (g) { return { x: W * g[0], y: H * g[1], down: false }; });
+    GD = { x: W * 0.17, y: H * 0.84, tx: null, ty: null, t: 0, prints: [], lawn: 0, pondHit: false, lpx: W * 0.17, lpy: H * 0.84, man: null, done: false, face: -1.57, walk: 0, gnomes: gnomes };
+    elHud.style.display = ''; elStagesWrap.style.display = 'none'; elJob.textContent = 'The front garden'; elTime.textContent = '';
+    elHint.innerHTML = '<b>Drag</b> to go and knock on the front door. Nobody told you what the job is.';
+    if (flags.shug) { // Shug doesn't do paths
+      var sx0 = W * 0.2, sy0 = H * 0.8, sx1 = W * 0.47, sy1 = H * 0.33, a = Math.atan2(sy1 - sy0, sx1 - sx0);
+      for (var i = 1; i < 18; i++) GD.prints.push({ x: sx0 + (sx1 - sx0) * i / 18, y: sy0 + (sy1 - sy0) * i / 18, a: a, l: i % 2 });
+      setTimeout(function () { if (state === 'garden') toast('Stanley\'s went straight across the lawn.'); }, 400);
+    }
+  }
+  function updateGarden(dt) {
+    var g = GD, gm = gardenGeom(); g.t += dt;
+    if (ptr.on && g.tx != null && !g.done) {
+      var dx = g.tx - g.x, dy = g.ty - g.y, d = Math.sqrt(dx * dx + dy * dy);
+      if (d > 3) { var sp = Math.min(d, 170 * dt); g.x += dx / d * sp; g.y += dy / d * sp; g.face = Math.atan2(dy, dx); g.walk += sp; }
+    }
+    g.x = Math.max(gm.gx0 + 10, Math.min(gm.gx1 - 10, g.x)); g.y = Math.max(gm.gy0 + 6, Math.min(gm.gy1 - 10, g.y));
+    var mv = Math.sqrt((g.x - g.lpx) * (g.x - g.lpx) + (g.y - g.lpy) * (g.y - g.lpy));
+    if (mv > 15) {
+      g.lpx = g.x; g.lpy = g.y;
+      if (!onPath(g.x, g.y)) {
+        g.prints.push({ x: g.x, y: g.y, a: g.face, l: g.prints.length % 2 }); g.lawn++; beep(200, 0.05, 'sine', 0.05);
+        if (g.lawn === 4 && !flags.lawn) { flags.lawn = true; mood -= 15; g.man = { x: -20, y: H * 0.62 }; toast('OI! MY LAWN!', true); playVoice('lawn'); bump(6); beep(300, 0.3, 'sawtooth', 0.1); }
+      } else tick(330);
+    }
+    if (gm.pond && !g.pondHit) {
+      var pdx = (g.x - gm.pond.x) / gm.pond.rx, pdy = (g.y - gm.pond.y) / gm.pond.ry;
+      if (pdx * pdx + pdy * pdy < 0.85) { g.pondHit = true; mood -= 12; toast('SPLASH! Mind the Koi!', true); beep(220, 0.25, 'sine', 0.14); bump(6); }
+    }
+    g.gnomes.forEach(function (n) {
+      if (n.down) return;
+      if (Math.abs(n.x - g.x) < 13 && Math.abs(n.y - g.y) < 13) { n.down = true; flags.gnomes++; toast(pick(['Gnome down!', 'Sorry, wee man.', 'That gnome had a name.']), true); beep(240, 0.12, 'square', 0.08); bump(4); }
+    });
+    if (g.man) { var mx = W * 0.32; g.man.x += (mx - g.man.x) * Math.min(1, dt * 2); }
+    if (!g.done && Math.abs(g.x - gm.door[0]) < 24 && Math.abs(g.y - gm.door[1] - 8) < 22) {
+      g.done = true; ptr.on = false; penalty += Math.round(g.t / 2); toast('Ding dong.');
+      beep(784, 0.25); setTimeout(function () { beep(622, 0.35); }, 260);
+      setTimeout(function () { if (state === 'garden') frontDoor(); }, 1000);
+    }
+  }
+  function drawGarden(t) {
+    var g = GD, gm = gardenGeom(), i;
+    ctx.fillStyle = '#5f8f4e'; ctx.fillRect(0, 0, W, H);
+    for (i = 0; i * 22 < H; i++) { ctx.fillStyle = i % 2 ? 'rgba(255,255,255,.05)' : 'rgba(0,0,0,.04)'; ctx.fillRect(0, i * 22, W, 11); }
+    ctx.fillStyle = '#3c6332'; ctx.fillRect(0, gm.gy0, gm.gx0, H); ctx.fillRect(gm.gx1, gm.gy0, W - gm.gx1, H); ctx.fillRect(gm.gx0 + W * 0.06, gm.gy1, W, H - gm.gy1);
+    ctx.fillStyle = '#4a4f55'; ctx.fillRect(0, 0, W, H * 0.2);
+    ctx.strokeStyle = 'rgba(0,0,0,.2)'; for (i = 1; i < 8; i++) { ctx.beginPath(); ctx.moveTo(0, i * H * 0.025); ctx.lineTo(W, i * H * 0.025); ctx.stroke(); }
+    ctx.fillStyle = '#a3a6a8'; ctx.fillRect(0, H * 0.2, W, gm.gy0 - H * 0.2);
+    ctx.fillStyle = '#efe9dc'; ctx.fillRect(W * 0.66, H * 0.215, W * 0.2, H * 0.06);
+    ctx.fillStyle = '#56636c'; ctx.fillRect(W * 0.67, H * 0.222, W * 0.18, H * 0.046);
+    ctx.fillStyle = '#f1c9a5'; circ(W * 0.76, H * 0.25, 7); ctx.fillStyle = '#7a4a2a'; ctx.beginPath(); ctx.arc(W * 0.76, H * 0.246, 8, Math.PI, 0); ctx.fill();
+    ctx.fillStyle = '#8e2a2a'; ctx.fillRect(gm.door[0] - 18, gm.door[1] - 12, 36, 12);
+    ctx.fillStyle = '#c9bfae';
+    gm.path.forEach(function (p) { ctx.fillRect(p[0], p[1], p[2], p[3]); });
+    ctx.strokeStyle = 'rgba(80,70,60,.25)'; ctx.lineWidth = 1;
+    gm.path.forEach(function (p) { for (var s = 0; s < p[2]; s += 22) { ctx.beginPath(); ctx.moveTo(p[0] + s, p[1]); ctx.lineTo(p[0] + s, p[1] + p[3]); ctx.stroke(); } for (s = 0; s < p[3]; s += 22) { ctx.beginPath(); ctx.moveTo(p[0], p[1] + s); ctx.lineTo(p[0] + p[2], p[1] + s); ctx.stroke(); } });
+    if (gm.pond) {
+      var pn = gm.pond;
+      ctx.fillStyle = '#8b8a84'; ctx.beginPath(); ctx.ellipse(pn.x, pn.y, pn.rx + 6, pn.ry + 6, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#3b8db8'; ctx.beginPath(); ctx.ellipse(pn.x, pn.y, pn.rx, pn.ry, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.beginPath(); ctx.ellipse(pn.x - pn.rx * 0.2, pn.y - pn.ry * 0.2, pn.rx * 0.5, pn.ry * 0.4, 0, 0, Math.PI * 2); ctx.fill();
+      for (i = 0; i < 2; i++) {
+        var ka = t * 0.0018 * (i ? -1 : 1) + i * 3, kx = pn.x + Math.cos(ka) * pn.rx * 0.45, ky = pn.y + Math.sin(ka) * pn.ry * 0.45;
+        ctx.fillStyle = i ? '#f39c12' : '#e74c3c'; circ(kx, ky, 4);
+      }
+    }
+    var pulse = 0.4 + 0.3 * Math.sin(t * 0.008);
+    ctx.strokeStyle = 'rgba(255,212,138,' + pulse + ')'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(gm.door[0], gm.door[1] + 8, 20, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = '#f4f4f0'; rr(-10, H * 0.78, W * 0.12 + 10, H * 0.12, 6); ctx.fill(); ctx.fillStyle = '#b5523a'; ctx.fillRect(4, H * 0.8, W * 0.08, 8);
+    g.prints.forEach(function (p) {
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a + 1.57); ctx.fillStyle = 'rgba(70,45,20,.6)';
+      ctx.beginPath(); ctx.ellipse(p.l ? 4 : -4, 0, 3, 6, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+    });
+    if (gm.pond && !g.pondHit) {
+      var pdx = (g.x - gm.pond.x) / gm.pond.rx, pdy = (g.y - gm.pond.y) / gm.pond.ry;
+      if (pdx * pdx + pdy * pdy < 0.85) { g.pondHit = true; mood -= 12; toast('SPLASH! Mind the Koi!', true); beep(220, 0.25, 'sine', 0.14); bump(6); }
+    }
+    g.gnomes.forEach(function (n) {
+      ctx.save(); ctx.translate(n.x, n.y); if (n.down) ctx.rotate(1.4);
+      ctx.fillStyle = '#3b6fb0'; ctx.fillRect(-4, -2, 8, 8); ctx.fillStyle = '#f1c9a5'; circ(0, -4, 3.5);
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(-3.5, -3); ctx.lineTo(3.5, -3); ctx.lineTo(0, 3); ctx.fill();
+      ctx.fillStyle = '#d33'; ctx.beginPath(); ctx.moveTo(-4, -6); ctx.lineTo(4, -6); ctx.lineTo(0, -15); ctx.fill(); ctx.restore();
+    });
+    if (g.man) {
+      var mx = g.man.x, my = g.man.y;
+      ctx.fillStyle = '#4b5d3a'; circ(mx, my, 9); ctx.fillStyle = '#f1c9a5'; circ(mx, my - 4, 6); ctx.fillStyle = '#ccc'; ctx.beginPath(); ctx.arc(mx, my - 6, 6, Math.PI, 0); ctx.fill();
+      ctx.save(); ctx.translate(mx + 8, my); ctx.rotate(0.5); ctx.fillStyle = '#f2c230'; ctx.fillRect(0, -2, 26, 4); ctx.restore();
+      ctx.fillStyle = '#fff'; rr(mx - 4, my - 34, 36, 18, 6); ctx.fill();
+      ctx.fillStyle = '#c0392b'; ctx.font = '900 11px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('OI!', mx + 14, my - 25);
+    }
+    var bob = Math.sin(g.walk * 0.25) * 1.5;
+    ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(g.x, g.y + 8, 11, 5, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.save(); ctx.translate(g.x, g.y + bob);
+    ctx.fillStyle = '#2d3e5c'; circ(0, 0, 10);
+    ctx.save(); ctx.rotate(g.face); ctx.fillStyle = '#f1c9a5'; circ(9, -9, 3); circ(9, 9, 3); ctx.restore();
+    ctx.fillStyle = '#f1c9a5'; circ(0, 0, 6); ctx.fillStyle = '#c8432e'; ctx.beginPath(); ctx.arc(0, 0, 6.5, Math.PI * 1.1, Math.PI * 1.9); ctx.fill();
+    ctx.restore();
+  }
+
+  // ---- the furniture: the room is jam-packed. Tap like mad to shift the lot.
+  var ITEMS = [
+    { k: 'wardrobe', name: 'Wardrobe (solid oak)', w: 92, wt: 1.0 },
+    { k: 'sofa', name: 'Sofa (pull-out, full of crumbs)', w: 150, wt: 0.8 },
+    { k: 'piano', name: 'Piano (nobody plays it)', w: 120, wt: 1.6 },
+    { k: 'bike', name: 'Exercise bike (washing on it)', w: 90, wt: 0.5 },
+    { k: 'tank', name: 'Fish tank (mind the fish)', w: 84, wt: 0.7 }
+  ];
+  function startShove() {
+    elChat.className = 'hide'; state = 'shove';
+    SV = { i: 0, x: 0, v: 0, t: 0, taps: 0, done: false, LIM: 13, slosh: false };
+    elHud.style.display = ''; elStagesWrap.style.display = 'none'; elJob.textContent = ITEMS[0].name;
+    elHint.innerHTML = '<b>Tap tap tap!</b> Shove the lot out the door.';
+    if (flags.shug) toast('Stanley: "Lift wi\' yer knees!"');
+  }
+  function shoveTap() {
+    if (state !== 'shove' || SV.done) return;
+    SV.v += (flags.shug ? 0.42 : 0.3) / ITEMS[SV.i].wt; SV.taps++;
+    beep(100 + Math.min(SV.taps, 40) * 6, 0.06, 'square', 0.06); bump(3);
+  }
+  function updateShove(dt) {
+    var s = SV; if (s.done) return;
+    s.t += dt; s.x += s.v * dt; s.v *= Math.pow(0.05, dt); s.x = Math.max(0, s.x - 0.03 * dt);
+    if (ITEMS[s.i].k === 'tank' && s.v > 1.1 && !s.slosh) { s.slosh = true; mood -= 3; toast('SLOSH! The fish are fine. Probably.', true); beep(300, 0.2, 'sine', 0.08); }
+    if (s.x >= 1) {
+      toast(ITEMS[s.i].name.replace(/ \(.*\)/, '') + ' out!'); beep(523, 0.08); setTimeout(function () { beep(784, 0.1); }, 70);
+      s.i++; s.x = 0; s.v = 0;
+      if (s.i >= ITEMS.length) { endShove(true); return; }
+      elJob.textContent = ITEMS[s.i].name;
+    }
+    elTime.textContent = Math.max(0, s.LIM - s.t).toFixed(1); elTime.className = s.LIM - s.t < 2 ? 'low' : '';
+    if (s.t >= s.LIM) endShove(false);
+  }
+  function endShove(ok) {
+    var s = SV; s.done = true; elTime.className = '';
+    if (ok) { toast('ROOM CLEARED! <small>*crack*</small>'); beep(1400, 0.05, 'square', 0.08); setTimeout(function () { beep(523, 0.1); beep(784, 0.18); }, 120); }
+    else { toast('The ' + ITEMS[s.i].name.replace(/ \(.*\)/, '').toLowerCase() + ' has won.', true); beep(110, 0.4, 'sawtooth', 0.1); }
+    setTimeout(function () { if (state === 'shove') afterShove(ok, s.i); }, 1100);
+  }
+  function drawItem(k, t, slosh) { // drawn standing on y = 0, from x = 0
+    var i;
+    if (k === 'wardrobe') {
+      ctx.fillStyle = '#6b4226'; ctx.fillRect(0, -190, 92, 190); ctx.fillStyle = '#7d5030'; ctx.fillRect(6, -182, 37, 168); ctx.fillRect(49, -182, 37, 168);
+      ctx.fillStyle = '#d8b25a'; circ(40, -95, 3); circ(52, -95, 3);
+    } else if (k === 'sofa') {
+      ctx.fillStyle = '#56708a'; rr(0, -84, 150, 50, 10); ctx.fill(); ctx.fillStyle = '#64809c'; rr(10, -44, 130, 34, 8); ctx.fill();
+      ctx.fillStyle = '#4a627a'; rr(-4, -60, 22, 52, 8); ctx.fill(); rr(132, -60, 22, 52, 8); ctx.fill();
+      ctx.fillStyle = '#333'; ctx.fillRect(8, -10, 6, 10); ctx.fillRect(136, -10, 6, 10);
+    } else if (k === 'piano') {
+      ctx.fillStyle = '#26221f'; ctx.fillRect(0, -130, 120, 130); ctx.fillStyle = '#3a3430'; ctx.fillRect(-6, -74, 132, 10);
+      ctx.fillStyle = '#f4f1ea'; ctx.fillRect(4, -64, 112, 12); ctx.fillStyle = '#111'; for (i = 0; i < 14; i++) if (i % 7 !== 2 && i % 7 !== 6) ctx.fillRect(10 + i * 7.6, -64, 4, 7);
+      ctx.fillStyle = '#e8d6a0'; ctx.fillRect(30, -150, 18, 20); ctx.fillRect(56, -146, 30, 16);
+    } else if (k === 'bike') {
+      ctx.strokeStyle = '#333'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(70, -26, 22, 0, Math.PI * 2); ctx.stroke();
+      ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(10, 0); ctx.lineTo(25, -60); ctx.lineTo(70, -26); ctx.moveTo(25, -60); ctx.lineTo(70, -90); ctx.stroke();
+      ctx.fillStyle = '#222'; rr(10, -68, 30, 8, 4); ctx.fill();
+      ctx.fillStyle = '#c0392b'; ctx.fillRect(14, -66, 18, 30); ctx.fillStyle = '#2e86c1'; ctx.fillRect(56, -96, 26, 34); ctx.fillStyle = '#f4f1ea'; ctx.fillRect(30, -64, 14, 20);
+    } else if (k === 'tank') {
+      ctx.fillStyle = '#5a4632'; ctx.fillRect(4, -40, 76, 40);
+      var tilt = slosh ? Math.sin(t * 0.03) * 6 : Math.sin(t * 0.004) * 1.5;
+      ctx.fillStyle = 'rgba(120,190,230,.55)'; ctx.beginPath(); ctx.moveTo(0, -46); ctx.lineTo(84, -46); ctx.lineTo(84, -86 + tilt); ctx.lineTo(0, -86 - tilt); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 2; ctx.strokeRect(0, -100, 84, 54);
+      ctx.fillStyle = '#f39c12'; for (i = 0; i < 2; i++) { var fx = 20 + i * 36 + Math.sin(t * 0.003 + i) * 10, fy2 = -64 - i * 8; ctx.beginPath(); ctx.moveTo(fx, fy2); ctx.lineTo(fx + 10, fy2 - 5); ctx.lineTo(fx + 10, fy2 + 5); ctx.fill(); }
+    }
+  }
+  function drawShove(t) {
+    var s = SV, fy = H * 0.68, i;
+    ctx.fillStyle = '#e9dfcf'; ctx.fillRect(0, 0, W, fy);
+    ctx.fillStyle = '#8a6a48'; ctx.fillRect(0, fy, W, H - fy);
+    ctx.strokeStyle = 'rgba(0,0,0,.15)'; for (i = 0; i < 6; i++) { ctx.beginPath(); ctx.moveTo(0, fy + i * 22); ctx.lineTo(W, fy + i * 22); ctx.stroke(); }
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, fy - 10, W, 10);
+    var dx = W * 0.82; ctx.fillStyle = '#4a3a2e'; ctx.fillRect(dx, fy - 200, W - dx, 200); ctx.fillStyle = '#efe6d8'; ctx.fillRect(dx - 8, fy - 208, 8, 208);
+    ctx.fillStyle = '#f1c9a5'; circ(dx + 30, fy - 150, 11); ctx.strokeStyle = '#222'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(dx + 30, fy - 152, 13, Math.PI * 1.05, Math.PI * 1.95); ctx.stroke();
+    ctx.fillStyle = '#c86a8a'; rr(dx + 16, fy - 138, 30, 60, 8); ctx.fill();
+    for (i = ITEMS.length - 1; i > s.i; i--) { // the pile still to shift, crammed in behind
+      ctx.save(); ctx.translate(4 + (i - s.i - 1) * 26, fy - (i - s.i - 1) * 6); ctx.scale(0.55, 0.55); ctx.globalAlpha = 0.9; drawItem(ITEMS[i].k, t, false); ctx.restore();
+    }
+    ctx.globalAlpha = 1;
+    if (s.i < ITEMS.length) {
+      var it = ITEMS[s.i], wx = W * 0.3 + s.x * (dx - W * 0.3 + 10), wob = s.done ? 0 : Math.sin(t * 0.05) * Math.min(3, s.v * 4);
+      ctx.save(); ctx.translate(wx, fy); ctx.rotate(wob * 0.01); drawItem(it.k, t, it.k === 'tank' && s.v > 0.8); ctx.restore();
+      var px = wx - 22, lean = 0.35 + Math.min(0.3, s.v * 0.4);
+      if (flags.shug) {
+        ctx.save(); ctx.translate(px - 34, fy); ctx.rotate(lean + 0.1);
+        ctx.fillStyle = '#3a3f4a'; ctx.fillRect(-8, -34, 7, 34); ctx.fillRect(1, -34, 7, 34);
+        ctx.fillStyle = '#f28c1b'; ctx.beginPath(); ctx.ellipse(0, -56, 15, 24, 0, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#eee'; ctx.fillRect(-15, -58, 30, 3);
+        ctx.fillStyle = '#f1c9a5'; circ(2, -88, 10); ctx.fillStyle = '#4a4a4a'; ctx.beginPath(); ctx.arc(2, -90, 10.5, Math.PI, 0); ctx.fill();
+        ctx.restore();
+      }
+      ctx.save(); ctx.translate(px, fy); ctx.rotate(lean);
+      ctx.fillStyle = '#2d3e5c'; ctx.fillRect(-8, -78, 16, 46); ctx.fillStyle = '#3b3b3b'; ctx.fillRect(-8, -34, 7, 34); ctx.fillRect(1, -34, 7, 34);
+      ctx.fillStyle = '#f1c9a5'; circ(2, -88, 10); ctx.fillStyle = '#c8432e'; ctx.beginPath(); ctx.arc(2, -90, 10.5, Math.PI, 0); ctx.fill();
+      ctx.restore();
+      if (!s.done && s.v > 0.3 && !calm) { ctx.fillStyle = '#9fd3ff'; circ(px - 10 + Math.sin(t * 0.02) * 4, fy - 100 + (t * 0.1 % 20), 2.5); }
+    }
+    var bw = (W - 40) / ITEMS.length;
+    for (i = 0; i < ITEMS.length; i++) {
+      ctx.fillStyle = 'rgba(0,0,0,.35)'; rr(20 + i * bw + 2, H * 0.82, bw - 4, 14, 7); ctx.fill();
+      var f = i < s.i ? 1 : i === s.i ? Math.min(1, s.x) : 0;
+      if (f > 0) { ctx.fillStyle = '#e9b765'; rr(20 + i * bw + 2, H * 0.82, (bw - 4) * f, 14, 7); ctx.fill(); }
+    }
+  }
+
+  // ---------- the fit ----------
+  function loadJob() {
+    jobToken++;
+    job = JOBS[jobIdx]; rows = job.map.length; cols = job.map[0].length; cells = []; doors = [];
+    var r, c, n = 0, d;
+    for (r = 0; r < rows; r++) { cells.push([]); for (c = 0; c < cols; c++) cells[r].push(job.map[r].charAt(c) === '#' ? { deb: 0, gr: false, ul: false, ulQ: false, cp: false, fluff: 0, walls: [], door: null, grip: false, flash: 0 } : null); }
+    for (d = 0; d < job.doors.length; d++) {
+      var dd = job.doors[d]; doors.push({ r: dd[0], c: dd[1], side: dd[2], bar: false }); cells[dd[0]][dd[1]].door = dd[2];
+    }
+    var list = [];
+    for (r = 0; r < rows; r++) for (c = 0; c < cols; c++) {
+      var k = cells[r][c]; if (!k) continue; n++; list.push(k);
+      for (var s in SIDES) if (!inRoom(r + SIDES[s][0], c + SIDES[s][1]) && k.door !== s) k.walls.push(s);
+      k.grip = k.walls.length > 0 && !k.door;
+    }
+    var deb = 0;
+    for (r = 0; r < list.length; r++) { var x = Math.random(); if (x < 0.12) { list[r].deb = 2; deb++; } else if (x < 0.45) { list[r].deb = 1; deb++; } }
+    while (deb < 4) { var q = list[Math.floor(Math.random() * list.length)]; if (!q.deb) { q.deb = 1; deb++; } }
+    timeTotal = Math.round((n * 0.95 + 39) * 1.1 * Math.pow(0.88, lap)); timeLeft = timeTotal;
+    stage = 0; doorIdx = 0; carpetPhase = 0; stretch = { N: false, S: false, W: false, E: false }; trimPts = []; trimOrder = []; trimI = 0; trimMode = 'trim';
+    meter.style.display = 'none';
+    elJob.textContent = job.name; setStage(); layout();
+  }
+  function startFit() {
+    hidePanel(); state = 'play'; elHud.style.display = ''; elStagesWrap.style.display = '';
+    elJob.textContent = job.name;
+    timeTotal = Math.max(18, timeTotal - penalty); timeLeft = timeTotal;
+    setStage(); layout();
+    if (lastResp) toast(lastResp.replace(/<[^>]+>/g, ''));
+    if (flags.skip) {
+      for (var r = 0; r < rows; r++) for (var c = 0; c < cols; c++) if (cells[r][c]) cells[r][c].deb = 0;
+      setTimeout(function () { if (state === 'play' && stage === 0) advance(); }, 400);
+    }
+  }
+
+  function setStage() {
+    for (var i = 0; i < 7; i++) elStages[i].className = i < stage ? 'done' : i === stage ? 'on' : '';
+    elHint.innerHTML = stage === 5 && trimOrder.length ? trimHint() : HINTS[Math.min(stage, 6)];
+  }
+  function isTarget(k) {
+    if (stage === 0) return k.deb > 0;
+    if (stage === 1) return k.grip && !k.gr;
+    if (stage === 3) return !k.ul;
+    if (stage === 6) return k.fluff > 0;
+    return false;
+  }
+  function remaining() { var n = 0, r, c; for (r = 0; r < rows; r++) for (c = 0; c < cols; c++) if (cells[r][c] && isTarget(cells[r][c])) n++; return n; }
+  function mistake(k, text) {
+    if (mistakeCd > 0) return;
+    mistakeCd = 0.9; timeLeft = Math.max(0, timeLeft - 2); bump(8); if (k) k.flash = 1;
+    toast(text + '  −2s', true); beep(120, 0.25, 'sawtooth', 0.12);
+  }
+  function tick(f) { if (tickCd <= 0) { beep(f, 0.05, 'triangle', 0.05); tickCd = 0.05; } }
+
+  function work(r, c) {
+    if (!inRoom(r, c) || (stage > 1 && stage !== 6)) return;
+    var k = cells[r][c];
+    if (stage === 0) { if (k.deb > 0) { k.deb--; tick(260); } }
+    else if (stage === 6) { if (k.fluff > 0) { k.fluff = 0; tick(190); } }
+    else {
+      if (k.door) mistake(k, 'No gripper across a doorway!');
+      else if (k.grip && !k.gr) { k.gr = true; tick(520); }
+    }
+    if (remaining() === 0) { if (stage === 6) wasteChoice(); else advance(); }
+  }
+  function advance() {
+    toast(DONE[stage]); beep(523, 0.1); setTimeout(function () { beep(784, 0.18); }, 100);
+    stage++; ptr.on = false; setStage();
+    if (stage === 2) startMeter();
+  }
+  function startMeter() {
+    var zw = Math.max(0.13, 0.24 - jobIdx * 0.02 - lap * 0.02), ctr = 0.25 + Math.random() * 0.5;
+    zA = ctr - zw / 2; zB = ctr + zw / 2; mPos = 0; mDir = 1; mSpeed = 0.9 + jobIdx * 0.12 + lap * 0.15;
+    zone.style.left = (zA * 100) + '%'; zone.style.width = (zw * 100) + '%';
+    meter.style.display = 'block';
+    if (doors.length > 1) elHint.innerHTML = HINTS[2] + ' Door ' + (doorIdx + 1) + ' of ' + doors.length + '.';
+  }
+  function cut() {
+    if (state !== 'play' || stage !== 2) return;
+    if (mPos >= zA && mPos <= zB) {
+      doors[doorIdx].bar = true; doorIdx++; beep(880, 0.12);
+      if (doorIdx >= doors.length) { meter.style.display = 'none'; advance(); } else { toast('Bar fitted'); startMeter(); }
+    } else { mistakeCd = 0; mistake(null, mPos < zA ? 'Cut it short!' : 'Too long, won’t sit!'); }
+  }
+
+  function gesture(sx, sy, dx, dy, ms) {
+    var horiz = Math.abs(dx) >= Math.abs(dy), tok = jobToken, i, r, c;
+    if (stage === 3) {
+      if (!horiz) { toast('Roll it side to side'); return; }
+      r = Math.floor((sy - oy) / cs); c = Math.floor((sx - ox) / cs);
+      if (!inRoom(r, c)) return;
+      var a = c, b = c; while (inRoom(r, a - 1)) a--; while (inRoom(r, b + 1)) b++;
+      var seg = []; for (i = a; i <= b; i++) seg.push(cells[r][i]);
+      if (dx < 0) seg.reverse();
+      var any = false, n = 0;
+      seg.forEach(function (k) {
+        if (k.ul || k.ulQ) return; any = true; k.ulQ = true;
+        setTimeout(function () {
+          if (tok !== jobToken) return; k.ul = true; tick(340);
+          if (state === 'play' && stage === 3 && remaining() === 0) advance();
+        }, (n++) * 45);
+      });
+      if (any) beep(200, 0.2, 'sine', 0.06);
+    } else if (stage === 4) {
+      if (carpetPhase === 0) {
+        carpetPhase = 0.5;
+        var ux = horiz ? (dx > 0 ? 1 : -1) : 0, uy = horiz ? 0 : (dy > 0 ? 1 : -1), maxD = 0;
+        beep(180, 0.4, 'sine', 0.07);
+        for (r = 0; r < rows; r++) for (c = 0; c < cols; c++) {
+          if (!cells[r][c]) continue;
+          var d = ux ? (ux > 0 ? c : cols - 1 - c) : (uy > 0 ? r : rows - 1 - r); if (d > maxD) maxD = d;
+          (function (k, d2) { setTimeout(function () { if (tok === jobToken) k.cp = true; }, d2 * 70); })(cells[r][c], d);
+        }
+        setTimeout(function () {
+          if (tok !== jobToken || state !== 'play') return;
+          carpetPhase = 1; stage = 5; startTrim(); setStage(); toast('Spread out. Kicker at the ready: first corner.');
+        }, maxD * 70 + 150);
+      }
+    } else if (stage === 5 && trimMode === 'stretch') {
+      var sec = trimOrder[trimI], len = Math.sqrt(dx * dx + dy * dy), ul = Math.sqrt(sec.ux * sec.ux + sec.uy * sec.uy);
+      var ok = (dx * sec.ux + dy * sec.uy) / (len * ul) > 0.45;
+      if (!ok) { toast('Wrong way! Swipe towards the ' + sec.name); return; }
+      if (ms > 700) { toast('Faster! Put your knee into it'); return; }
+      bump(7); beep(150, 0.12, 'square', 0.1); setTimeout(function () { beep(110, 0.1, 'square', 0.08); }, 70);
+      trimMode = 'trim'; trimStreak = 0; setStage();
+      toast(pick(['Hooked on!', 'Tight as a drum!', 'That’s on!', 'Knee’s getting it!']) + ' Now cut it in.');
+    }
+  }
+  function trimHint() {
+    var sec = trimOrder[trimI], n = ' (' + (trimI + 1) + '/' + trimOrder.length + ')';
+    if (!sec) return '';
+    return trimMode === 'trim'
+      ? '<b>Cut in the ' + sec.name + '</b>' + n + ': drag knife along the green line.'
+      : '<b>Knee-kick the ' + sec.name + '</b>' + n + ': swipe towards the arrow.';
+  }
+
+  // ---------- the trim: a steady hand round the edge ----------
+  function startTrim() {
+    trimPts = []; trimStreak = 0;
+    for (var r = 0; r < rows; r++) for (var c = 0; c < cols; c++) {
+      var k = cells[r][c]; if (!k) continue;
+      for (var i = 0; i < k.walls.length; i++) {
+        var s = k.walls[i];
+        for (var j = 0; j < TN; j++) {
+          var f = (j + 0.5) / TN, p;
+          if (s === 'N') p = { gx: c + f, gy: r, nx: 0, ny: -1 };
+          else if (s === 'S') p = { gx: c + f, gy: r + 1, nx: 0, ny: 1 };
+          else if (s === 'W') p = { gx: c, gy: r + f, nx: -1, ny: 0 };
+          else p = { gx: c + 1, gy: r + f, nx: 1, ny: 0 };
+          p.st = 0; p.s = s; trimPts.push(p);
+        }
+      }
+    }
+    // A: left wall + bottom-left corner, B: right wall + top-right corner, C: top wall, D: bottom wall
+    var R = 1.6;
+    trimOrder = [];
+    trimPts.forEach(function (p) { p.sec = -1; });
+    function nearCorner(key, bx, by) {
+      var best = null, bd = 1e9;
+      trimPts.forEach(function (p) {
+        if (key.indexOf(p.s) < 0) return;
+        var cx = p.s === 'N' || p.s === 'S' ? Math.round(p.gx) : p.gx, cy = p.s === 'W' || p.s === 'E' ? Math.round(p.gy) : p.gy;
+        var d = Math.abs(cx - bx) + Math.abs(cy - by); if (d < bd) { bd = d; best = { gx: cx, gy: cy }; }
+      });
+      return best;
+    }
+    var sw = nearCorner('SW', 0, rows), ne = nearCorner('NE', cols, 0);
+    function addSec(name, corner, ux, uy, gx, gy, fn) {
+      var idx = trimOrder.length, n = 0, sx = 0, sy = 0;
+      trimPts.forEach(function (p) { if (p.sec < 0 && fn(p)) { p.sec = idx; n++; sx += p.gx; sy += p.gy; } });
+      if (n) trimOrder.push({ corner: corner, name: name, ux: ux, uy: uy, gx: gx != null ? gx : sx / n, gy: gy != null ? gy : sy / n });
+    }
+    addSec('left wall & bottom-left', true, -1, 0.5, sw ? sw.gx : 0, sw ? sw.gy : rows,
+      function (p) { return p.s === 'W' || (p.s === 'S' && sw && Math.abs(p.gx - sw.gx) <= R && Math.abs(p.gy - sw.gy) <= R); });
+    addSec('right wall & top-right', true, 1, -0.5, ne ? ne.gx : cols, ne ? ne.gy : 0,
+      function (p) { return p.s === 'E' || (p.s === 'N' && ne && Math.abs(p.gx - ne.gx) <= R && Math.abs(p.gy - ne.gy) <= R); });
+    addSec('top wall', false, 0, -1, null, null, function (p) { return p.s === 'N'; });
+    addSec('bottom wall', false, 0, 1, null, null, function (p) { return p.s === 'S'; });
+    trimI = 0; trimMode = 'stretch';
+  }
+  function trimHW() { return Math.max(6, cs * 0.13); }
+  function trimAt(px, py) {
+    if (state !== 'play' || stage !== 5 || trimMode !== 'trim') return;
+    var hw = trimHW(), seg = cs / TN, changed = false, bad = 0, i, p, cur = trimI, onLine = false;
+    for (i = 0; i < trimPts.length; i++) { // on someone's line? then don't punish a neighbour round the corner
+      p = trimPts[i]; if (p.sec !== cur) continue;
+      var ex = px - (ox + p.gx * cs), ey = py - (oy + p.gy * cs);
+      if (Math.abs(ex * p.nx + ey * p.ny) <= hw && Math.abs(-ex * p.ny + ey * p.nx) < seg * 0.8) { onLine = true; break; }
+    }
+    for (i = 0; i < trimPts.length; i++) {
+      p = trimPts[i]; if (p.st || p.sec !== cur) continue;
+      var dx = px - (ox + p.gx * cs), dy = py - (oy + p.gy * cs);
+      var d = dx * p.nx + dy * p.ny, tg = Math.abs(-dx * p.ny + dy * p.nx);
+      if (tg > seg * 0.8 || Math.abs(d) > cs * 0.6) continue;
+      if (onLine && Math.abs(d) > hw) continue;
+      if (d < -hw) { p.st = 2; bad = 2; }
+      else if (d > hw) { p.st = 3; if (!bad) bad = 3; }
+      else { p.st = 1; trimStreak++; tick(400 + Math.min(trimStreak, 40) * 14); }
+      changed = true;
+    }
+    if (bad) { trimStreak = 0; mistake(null, bad === 2 ? 'Cut short! Gap at the skirting' : 'Too long! It\'s up the skirting'); }
+    if (changed) {
+      var n = 0, tot = 0; for (i = 0; i < trimPts.length; i++) if (trimPts[i].sec === cur) { tot++; if (trimPts[i].st) n++; }
+      if (n >= tot * 0.94) {
+        trimPts.forEach(function (q) { if (q.sec === cur && !q.st) q.st = 1; });
+        trimI++; ptr.on = false;
+        beep(523, 0.1); setTimeout(function () { beep(784, 0.14); }, 90);
+        if (trimI >= trimOrder.length) { startHoover(); return; }
+        trimMode = 'stretch'; setStage();
+        toast('Cut. Now the ' + trimOrder[trimI].name + '.');
+      }
+    }
+  }
+
+  // ---------- hoover (Hendry) & waste ----------
+  function startHoover() {
+    stage = 6; ptr.on = false; setStage();
+    var list = [], fl = 0, r, c;
+    for (r = 0; r < rows; r++) for (c = 0; c < cols; c++) if (cells[r][c]) list.push(cells[r][c]);
+    for (r = 0; r < list.length; r++) if (Math.random() < 0.42) { list[r].fluff = 1; fl++; }
+    while (fl < Math.min(6, list.length)) { var q = list[Math.floor(Math.random() * list.length)]; if (!q.fluff) { q.fluff = 1; fl++; } }
+    toast('Carpet\'s in! Get Hendry out for the fluff.');
+  }
+  function wasteChoice() {
+    state = 'waste'; ptr.on = false; elHud.style.display = 'none';
+    beep(523, 0.1); setTimeout(function () { beep(784, 0.16); }, 100);
+    chatOpen('🏠 Packing up <small>· the waste</small>');
+    says([['sys', '<i>Room\'s hoovered. Hendry\'s back in the van.</i>'],
+          ['sys', '<i>Now for the mountain of offcuts, old underlay, and 1974 lino.</i>']], function () {
+      ask([
+        ['Take it back to the van', function () {
+          says([['me', 'I\'ll take all the waste away with me.'], ['cust', 'Oh, brilliant — thank you!'], shift(8, ' · −3s')],
+            function () { timeLeft = Math.max(1, timeLeft - 3); setTimeout(finish, 700); });
+        }],
+        ['Stuff it in her wheelie bin', function () {
+          flags.bin = true;
+          says([['me', 'I\'ll just pop the small bits in your bin.'], ['sys', '<i>You jump on the lid to get it shut. It does not shut.</i>'],
+                ['cust', 'Bin day isn\'t till Thursday week.'], shift(-14)], function () { setTimeout(finish, 800); });
+        }],
+        ['Leave it as "spares" by the gate', function () {
+          flags.pile = true;
+          says([['me', 'Left the offcuts by the gate in case you need spares.'], ['cust', 'That\'s… that\'s my old underlay.'], shift(-8)],
+            function () { setTimeout(finish, 800); });
+        }]
+      ], ['<i>(whispering)</i> Well?'], 'cust');
+    });
+  }
+  function drawWaste(t) {
+    var fy = H * 0.42, i;
+    ctx.fillStyle = '#8b9ba6'; ctx.fillRect(0, 0, W, fy * 0.72);
+    ctx.fillStyle = '#a3a6a8'; ctx.fillRect(0, fy * 0.72, W, fy * 0.28);
+    ctx.fillStyle = '#6f7378'; ctx.fillRect(0, fy, W, H - fy);
+    // wheelie bin on the left
+    var bx = W * 0.16, by = fy + 10;
+    ctx.fillStyle = '#2d5a34'; rr(bx, by - 78, 52, 74, 4); ctx.fill();
+    ctx.fillStyle = '#224528'; ctx.fillRect(bx + 6, by - 70, 40, 6);
+    ctx.fillStyle = '#1c1c1c'; circ(bx + 10, by - 4, 7); circ(bx + 42, by - 4, 7);
+    if (flags.bin) {
+      ctx.fillStyle = '#6ea48e'; rr(bx + 6, by - 96, 28, 22, 4); ctx.fill();
+      ctx.fillStyle = '#b5523a'; rr(bx + 24, by - 92, 24, 18, 4); ctx.fill();
+      ctx.save(); ctx.translate(bx, by - 78); ctx.rotate(-0.65); ctx.fillStyle = '#1f4224'; rr(-4, -8, 60, 10, 3); ctx.fill(); ctx.restore();
+    } else {
+      ctx.fillStyle = '#1f4224'; rr(bx - 3, by - 86, 58, 10, 3); ctx.fill();
+    }
+    // pile of offcuts & old underlay in the middle (unless stuffed in bin)
+    if (!flags.bin) {
+      var mx = W * 0.48, my = fy + 12;
+      ctx.fillStyle = '#6ea48e'; rr(mx - 36, my - 26, 56, 24, 6); ctx.fill();
+      ctx.fillStyle = '#6c7246'; rr(mx - 20, my - 38, 48, 22, 6); ctx.fill();
+      ctx.fillStyle = '#b5523a'; rr(mx - 10, my - 18, 44, 16, 4); ctx.fill();
+    }
+    // back of the van on the right
+    ctx.fillStyle = '#f4f4f0'; rr(W * 0.72, fy - 72, W * 0.32, 74, 8); ctx.fill();
+    ctx.fillStyle = '#c8432e'; ctx.fillRect(W * 0.72, fy - 24, W * 0.32, 6);
+    ctx.fillStyle = '#555'; ctx.fillRect(W * 0.70, fy - 8, W * 0.34, 6);
+    ctx.fillStyle = '#2a2a2a'; ctx.font = '800 9px system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.fillText('AYE RIGHT', W * 0.76, fy - 46); ctx.fillText('FLOORING', W * 0.76, fy - 35);
+  }
+
+  // ---------- end cards ----------
+  function verdict() {
+    if (mood >= 75) return 'Kettle\'s on. Biscuits out. The good ones.';
+    if (mood >= 55) return 'Customer\'s got the kettle on.';
+    if (mood >= 35) return 'Customer\'s happy enough. No biscuit.';
+    if (mood >= 15) return 'Customer was watching from the stairs.';
+    return 'Customer\'s on the phone to the shop before your van\'s out the street.';
+  }
+  function finish() {
+    chatClose(); state = 'over'; meter.style.display = 'none'; ptr.on = false;
+    var f = timeLeft / timeTotal, st = f > 0.4 ? 3 : f > 0.18 ? 2 : 1, clean = 0;
+    trimPts.forEach(function (p) { if (p.st === 1) clean++; });
+    var acc = trimPts.length ? clean / trimPts.length : 1;
+    if (acc < 0.75) st = Math.max(1, st - 1);
+    mood += Math.round((acc - 0.75) * 40) + (st - 2) * 6;
+    totalStars += st;
+    beep(523, 0.12); setTimeout(function () { beep(659, 0.12); }, 120); setTimeout(function () { beep(784, 0.25); }, 240);
+    playVoice('goodbye');
+    shugLast = !!flags.shug;
+    var items = [
+      [false, 'Arrived ' + clockStr() + ' (' + CALLS[jobIdx].note + ')'],
+      [acc >= 0.85, 'Trim ' + Math.round(acc * 100) + '% clean (' + Math.ceil(timeLeft) + 's to spare)']
+    ];
+    if (flags.bin) items.push([false, 'Wheelie bin sticking out at 45°']);
+    else if (flags.pile) items.push([false, '"Spare" underlay left by the gate']);
+    else items.push([true, 'Waste taken back to the van']);
+    if (flags.boots) items.push([false, 'Skip grit on cream hall carpet']);
+    if (flags.lawn) items.push([false, 'Size 11 prints in his lawn']);
+    if (flags.gnomes) items.push([false, 'Wee Gordon (gnome) knocked over']);
+    if (flags.skip) items.push([false, 'Staple left under the underlay']);
+    if (flags.homer) items.push([true, 'Stanley booked her stairs (cash)']);
+    if (D && !D.pie) items.push([false, 'Seagull nicked your pie']);
+    var tp = mood >= 72 ? 5 : mood >= 52 ? 4 : mood >= 34 ? 3 : mood >= 18 ? 2 : 1;
+    var tpCls = tp >= 4 ? 'tp-g' : tp === 3 ? 'tp-m' : 'tp-b';
+    var tpStars = '';
+    for (var ti = 0; ti < 5; ti++) tpStars += '<i' + (ti < tp ? ' class="on"' : '') + '>★</i>';
+    var goodbye = tp >= 4
+      ? '“Lovely job, boys! Kettle\'s on if you\'ve time. Drive safe!”'
+      : tp === 3
+        ? '“Oh, thanks so much, looks great! Bye now!”'
+        : '“Brilliant, thank you so much! Really appreciate it! Drive safe!”';
+    var gripe = flags.bin ? ' Also my wheelie bin won\'t shut.'
+      : flags.boots ? ' Also there\'s skip grit on my cream hall carpet.'
+      : flags.lawn ? ' Also my husband\'s out on the lawn with a ruler.'
+      : flags.gnomes ? ' Also Wee Gordon\'s face down in the border.'
+      : flags.pile ? ' Also they left my old underlay by the gate as "spares".'
+      : flags.skip ? ' Also I\'ve just stood on a staple.'
+      : acc < 0.85 ? ' Edge by the skirting is a bit wavey too.' : '';
+    var review = tp === 5
+      ? 'Couldn\'t fault them. Even moved the piano. (Still phoned the shop to check a tiny bit by the door though.)'
+      : tp === 4
+        ? 'Smiled and waved them off, very polite lads. Phoned the shop just to see if someone can pop back and re-stretch one corner.'
+        : tp === 3
+          ? 'Said it looked lovely to their face, then phoned the shop asking for another fitter to come re-stretch it.' + gripe
+          : 'Too polite to say anything at the door, so I smiled, signed, and phoned the shop straight away asking for another fitter to come re-stretch the lot.' + gripe;
+    var sig = '<svg viewBox="0 0 150 38"><path d="M8 28 C16 6,28 6,24 26 C22 34,36 16,46 18 C52 20,44 30,56 26 C66 22,74 10,82 24 C88 32,98 14,110 22 C118 26,128 18,140 22" fill="none" stroke="#1b3a6b" stroke-width="2.2" stroke-linecap="round"/></svg>';
+    var sheet = '<ul class="so-list">' + items.map(function (r) {
+      return '<li><span class="' + (r[0] ? 'ok' : 'no') + '">' + (r[0] ? '✓' : '✗') + '</span><span>' + r[1] + '</span></li>';
+    }).join('') + '</ul>'
+      + '<div class="so-quote"><b>At the door:</b> ' + goodbye + '</div>'
+      + '<div class="so-sig"><span>Customer sign-off</span>' + sig + '</div>'
+      + '<div class="so-wait" id="soWait">Pulling out the street…</div>'
+      + '<div class="so-tp wait" id="soTp"><div class="so-tp-head"><span>★ TrustPiler</span><small>2 mins after van left</small></div>'
+      + '<div class="so-tp-stars ' + tpCls + '">' + tpStars + '</div><p>' + review + '</p></div>';
+    var lastJob = jobIdx === JOBS.length - 1, tok = jobToken;
+    if (lastJob) {
+      var wk = '<div class="so-week"><b>' + totalStars + ' of ' + (JOBS.length * 3) + ' stars this shift.</b> '
+        + (totalStars >= 8 ? 'Not a single call-back. Unheard of.' : totalStars >= 5 ? 'Solid shift. A couple of customers are still hoovering fluff.' : 'Jobs done, just. Expect phone calls on Monday.') + '</div>';
+      showCard({ cls: 'sheet', title: 'Job Sign-Off<small>Aye Right Flooring · Shift Done</small>', stars: st,
+        msg: sheet + wk, sub: 'Next shift the clock is tighter. The office is not.',
+        buttons: [['Another shift', function () { jobIdx = 0; lap++; totalStars = 0; startJob(); }]] });
+    } else {
+      showCard({ cls: 'sheet', title: 'Job Sign-Off<small>' + job.name.replace(/^Job \d: /, 'Aye Right Flooring · ') + '</small>', stars: st,
+        msg: sheet, sub: 'Next: ' + JOBS[jobIdx + 1].name.replace(/^Job \d: /, '') + '. Phone\'s already ringing.',
+        buttons: [['Next job', function () { jobIdx++; startJob(); }]] });
+    }
+    setTimeout(function () {
+      if (tok !== jobToken || state !== 'over') return;
+      var w = document.getElementById('soWait'), tpEl = document.getElementById('soTp');
+      if (w) w.remove();
+      if (tpEl) { tpEl.classList.remove('wait'); tpEl.classList.add('pop'); }
+      if (tp <= 2) { beep(880, 0.08, 'sine', 0.09); setTimeout(function () { beep(220, 0.22, 'sawtooth', 0.09); }, 95); bump(6); }
+      else { beep(880, 0.08, 'sine', 0.08); setTimeout(function () { beep(1175, 0.12, 'sine', 0.08); }, 85); }
+      var cEl = document.querySelector('.card.sheet'); if (cEl) cEl.scrollTop = cEl.scrollHeight;
+    }, 1800);
+  }
+  function fail() {
+    state = 'over'; meter.style.display = 'none'; ptr.on = false; beep(160, 0.5, 'sawtooth', 0.14);
+    showCard({ title: 'Out of time', msg: FAIL_LINES[Math.min(stage, 6)],
+      sub: 'Fewer mistakes, faster hands. Maybe fewer heroics with the wardrobe.', buttons: [['Have another go', startJob]] });
+  }
+
+  // ---------- drawing: the street ----------
+  function rr(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+  function circ(x, y, r) { ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); }
+
+  function drawVan(x, gy, d, t) {
+    ctx.fillStyle = 'rgba(0,0,0,' + (0.3 * Math.max(0.2, 1 - d.h / 150)) + ')';
+    ctx.beginPath(); ctx.ellipse(x, gy + 2, 40 * Math.max(0.5, 1 - d.h / 200), 5, 0, 0, Math.PI * 2); ctx.fill();
+    var yb = gy - d.h + (d.ground && d.speed > 0 ? Math.sin(d.scroll * 0.15) * 0.7 : 0);
+    if (d.inv > 0 && Math.floor(t / 90) % 2) ctx.globalAlpha = 0.45;
+    ctx.save(); ctx.translate(x, yb); ctx.scale(1 + d.squash * 0.12, 1 - d.squash * 0.12);
+    ctx.rotate(d.ground ? 0 : Math.max(-0.15, Math.min(0.15, -d.vh / 2400)));
+    if (d.speed > 40 && !calm) { // exhaust puff
+      var ep = (t * 0.015) % 1;
+      ctx.fillStyle = 'rgba(220,225,230,' + (0.35 * (1 - ep)) + ')'; circ(-46 - ep * 18, -10 - ep * 6, 3 + ep * 4);
+    }
+    var vg = ctx.createLinearGradient(0, -48, 0, -8); vg.addColorStop(0, '#fbfbf8'); vg.addColorStop(1, '#dedcd4');
+    ctx.fillStyle = vg; rr(-42, -48, 62, 40, 6); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(16, -40); ctx.lineTo(30, -40); ctx.lineTo(43, -23); ctx.lineTo(43, -8); ctx.lineTo(16, -8); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = 'rgba(0,0,0,.15)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(17, -40); ctx.lineTo(17, -11); ctx.stroke();
+    ctx.fillStyle = '#7bb4d4'; ctx.beginPath(); ctx.moveTo(22, -37); ctx.lineTo(29, -37); ctx.lineTo(39, -24); ctx.lineTo(22, -24); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.beginPath(); ctx.moveTo(24, -36); ctx.lineTo(28, -36); ctx.lineTo(25, -25); ctx.lineTo(22, -25); ctx.closePath(); ctx.fill();
+    if (d.pie) { ctx.fillStyle = '#d9a052'; ctx.fillRect(31, -27, 7, 3); }
+    if (d.shug && d.shug.st === 'in') { ctx.fillStyle = '#f1c9a5'; circ(26, -29, 4); ctx.fillStyle = '#4a4a4a'; ctx.fillRect(22, -34, 8, 2.5); }
+    ctx.fillStyle = '#c8432e'; ctx.fillRect(-42, -21, 85, 4);
+    ctx.fillStyle = '#2a2a2a'; ctx.font = '800 7px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('AYE RIGHT', -11, -36); ctx.fillText('FLOORING', -11, -28);
+    ctx.fillStyle = '#3f3f3f'; ctx.fillRect(-44, -11, 89, 4);
+    ctx.fillStyle = '#c0392b'; ctx.fillRect(-43, -20, 3, 6);
+    ctx.fillStyle = '#ffe082'; ctx.fillRect(40, -20, 3, 5);
+    ctx.fillStyle = '#666'; ctx.fillRect(-38, -51, 52, 3); ctx.fillRect(-32, -51, 2, 4); ctx.fillRect(6, -51, 2, 4);
+    ctx.fillStyle = '#b5523a'; rr(-41, -59, 60, 9, 4); ctx.fill();
+    ctx.fillStyle = '#e0c9a0'; circ(-41, -54.5, 4.5); ctx.strokeStyle = '#8b5e34'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(-41, -54.5, 2.5, 0, Math.PI * 1.5); ctx.stroke();
+    var a = d.scroll / 8;
+    [-24, 24].forEach(function (wx) {
+      ctx.fillStyle = '#2d2d2d'; ctx.beginPath(); ctx.arc(wx, -6, 10, Math.PI, 0); ctx.fill();
+      ctx.fillStyle = '#1c1c1c'; circ(wx, -6, 8); ctx.fillStyle = '#a8a8a8'; circ(wx, -6, 3.8);
+      ctx.strokeStyle = '#555'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(wx + Math.cos(a) * 6, -6 + Math.sin(a) * 6); ctx.lineTo(wx - Math.cos(a) * 6, -6 - Math.sin(a) * 6); ctx.stroke();
+    });
+    ctx.restore(); ctx.globalAlpha = 1;
+  }
+  function drawGull(o, t) {
+    var x = o.x, y = GY - o.hy, fl = Math.sin(t * 0.03 + o.ph) * 7;
+    ctx.fillStyle = '#fafafa'; ctx.beginPath(); ctx.ellipse(x, y, 13, 6.5, 0, 0, Math.PI * 2); ctx.fill();
+    circ(x - 11, y - 4, 5);
+    ctx.fillStyle = '#f2a33a'; ctx.beginPath(); ctx.moveTo(x - 15, y - 5); ctx.lineTo(x - 22, y - 3); ctx.lineTo(x - 15, y - 2); ctx.fill();
+    ctx.fillStyle = '#111'; circ(x - 12, y - 5, 1.2);
+    ctx.fillStyle = '#9aa3aa'; ctx.beginPath(); ctx.moveTo(x - 3, y - 2); ctx.lineTo(x + 8, y - 2); ctx.lineTo(x + 4, y - 12 - fl); ctx.closePath(); ctx.fill();
+    if (o.steal) { ctx.fillStyle = '#d9a052'; ctx.fillRect(x - 21, y - 1, 8, 4); }
+  }
+  function drawHouse(x, t) {
+    var by = GY - 30, hh = 150, hw = 200;
+    ctx.fillStyle = '#3f464d'; ctx.beginPath(); ctx.moveTo(x - 10, by - hh); ctx.lineTo(x + hw / 2, by - hh - 48); ctx.lineTo(x + hw + 10, by - hh); ctx.fill();
+    ctx.fillStyle = '#a3a6a8'; ctx.fillRect(x, by - hh, hw, hh);
+    ctx.strokeStyle = 'rgba(60,60,60,.22)'; ctx.lineWidth = 1;
+    for (var yy = by - hh + 14; yy < by; yy += 14) { ctx.beginPath(); ctx.moveTo(x, yy); ctx.lineTo(x + hw, yy); ctx.stroke(); }
+    ctx.fillStyle = '#8e2a2a'; ctx.fillRect(x + 24, by - 64, 32, 64);
+    ctx.fillStyle = '#e8c25a'; circ(x + 50, by - 32, 2.5);
+    ctx.fillStyle = '#efe9dc'; ctx.fillRect(x + 92, by - 80, 78, 54); ctx.fillRect(x + 26, by - 136, 44, 40); ctx.fillRect(x + 126, by - 136, 44, 40);
+    ctx.fillStyle = '#56636c'; ctx.fillRect(x + 96, by - 76, 70, 46); ctx.fillRect(x + 30, by - 132, 36, 32); ctx.fillRect(x + 130, by - 132, 36, 32);
+    if (D.house && D.speed < 60) { // the customer at the upstairs window, arms folded
+      var cx = x + 148, cy = by - 114;
+      ctx.save(); ctx.beginPath(); ctx.rect(x + 130, by - 132, 36, 32); ctx.clip();
+      ctx.fillStyle = '#c86a8a'; rr(cx - 14, cy + 6, 28, 22, 6); ctx.fill();
+      ctx.fillStyle = '#f1c9a5'; circ(cx, cy - 2, 10);
+      ctx.fillStyle = '#7a4a2a'; ctx.beginPath(); ctx.arc(cx, cy - 5, 11, Math.PI, 0); ctx.fill();
+      ctx.fillStyle = '#a84f70'; ctx.fillRect(cx - 15, cy + 13, 30, 6);
+      ctx.strokeStyle = '#333'; ctx.lineWidth = 1.5; var m = mood >= 55 ? 1 : -1;
+      ctx.beginPath(); ctx.moveTo(cx - 6, cy - 6 - (m < 0 ? 0 : 1)); ctx.lineTo(cx - 2, cy - 5 + (m < 0 ? 1 : 0)); ctx.moveTo(cx + 6, cy - 6 - (m < 0 ? 0 : 1)); ctx.lineTo(cx + 2, cy - 5 + (m < 0 ? 1 : 0)); ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx, cy + (m > 0 ? 1 : 7), 4, m > 0 ? 0.2 : Math.PI + 0.3, m > 0 ? Math.PI - 0.2 : -0.3); ctx.stroke();
+      ctx.fillStyle = '#111'; circ(cx - 4, cy - 2, 1.2); circ(cx + 4, cy - 2, 1.2);
+      ctx.restore();
+    }
+    ctx.fillStyle = '#4b7a42'; rr(x + 64, by - 16, hw - 60, 18, 8); ctx.fill();
+    ctx.fillStyle = '#5c9150'; rr(x + 70, by - 20, 30, 12, 6); ctx.fill(); rr(x + 130, by - 21, 34, 12, 6); ctx.fill();
+  }
+  function drawStreet(t) {
+    var d = D, sc = d.scroll, i;
+    var g = ctx.createLinearGradient(0, 0, 0, GY); g.addColorStop(0, '#5f7688'); g.addColorStop(0.65, '#9cb0bd'); g.addColorStop(1, '#d3d7d6'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, GY);
+    // drifting Aberdeen clouds
+    ctx.fillStyle = 'rgba(255,255,255,.32)';
+    for (i = 0; i < 4; i++) {
+      var cx0 = ((i * 130 - sc * 0.08 + W * 2) % (W + 120)) - 60, cy0 = 42 + (i % 2) * 34;
+      circ(cx0, cy0, 18); circ(cx0 + 18, cy0 - 5, 22); circ(cx0 + 38, cy0, 16);
+    }
+    var bw = 74, s3 = sc * 0.35, off = s3 % bw, base = Math.floor(s3 / bw);
+    for (i = -1; i < W / bw + 2; i++) {
+      var idx = base + i, bh = 90 + rnd(idx) * 90, bx = i * bw - off, by = GY - 30 - bh;
+      ctx.fillStyle = rnd(idx + 3) > 0.5 ? '#8e949a' : '#80878e'; ctx.fillRect(bx, by, bw - 2, bh);
+      ctx.fillStyle = '#485058'; ctx.fillRect(bx - 2, by - 8, bw + 2, 8);
+      // chimney stack & pots
+      ctx.fillStyle = '#737980'; ctx.fillRect(bx + 12, by - 22, 16, 14);
+      ctx.fillStyle = '#a35b3a'; ctx.fillRect(bx + 14, by - 28, 4, 6); ctx.fillRect(bx + 22, by - 28, 4, 6);
+      for (var wr = 0, wy = by + 14; wy < GY - 52; wy += 30, wr++) for (var wc = 0, wx = bx + 10; wx < bx + bw - 16; wx += 22, wc++) {
+        var lit = rnd(idx * 31 + wr * 7 + wc * 13) > 0.78;
+        ctx.fillStyle = lit ? '#e8d49a' : '#4a555e'; ctx.fillRect(wx, wy, 11, 16);
+        ctx.fillStyle = '#cfd4d8'; ctx.fillRect(wx - 1, wy + 16, 13, 2);
+      }
+    }
+    ctx.fillStyle = '#a7a9a6'; ctx.fillRect(0, GY - 30, W, 14);
+    if (d.house) drawHouse(d.house.x, t);
+    if (d.shug && d.shug.st !== 'in') drawShug(d.shug, t);
+    ctx.fillStyle = '#3a3e43'; ctx.fillRect(0, GY - 16, W, 62);
+    ctx.fillStyle = '#e8e4d6'; var doff = sc % 60; for (i = -1; i < W / 60 + 2; i++) ctx.fillRect(i * 60 - doff, GY + 22, 30, 4);
+    ctx.fillStyle = '#8d908f'; ctx.fillRect(0, GY + 46, W, H - GY - 46); ctx.fillStyle = '#bfc1bd'; ctx.fillRect(0, GY + 46, W, 5);
+    d.obs.forEach(function (o) {
+      if (o.k === 'pothole') { ctx.fillStyle = '#1d1f22'; ctx.beginPath(); ctx.ellipse(o.x, GY + 2, o.w / 2, 5, 0, 0, Math.PI * 2); ctx.fill(); }
+    });
+    d.obs.forEach(function (o) {
+      if (o.k === 'cone') {
+        ctx.fillStyle = '#222'; ctx.fillRect(o.x - 11, GY - 3, 22, 3);
+        ctx.fillStyle = '#f07a1d'; ctx.beginPath(); ctx.moveTo(o.x - 9, GY - 3); ctx.lineTo(o.x, GY - 25); ctx.lineTo(o.x + 9, GY - 3); ctx.fill();
+        ctx.fillStyle = '#fff'; ctx.fillRect(o.x - 5, GY - 15, 10, 4);
+      } else if (o.k === 'barrier') {
+        ctx.fillStyle = '#555'; ctx.fillRect(o.x - 16, GY - 22, 3, 22); ctx.fillRect(o.x + 13, GY - 22, 3, 22);
+        for (var j = 0; j < 5; j++) { ctx.fillStyle = j % 2 ? '#fff' : '#d33'; ctx.fillRect(o.x - 19 + j * 7.6, GY - 31, 7.6, 10); }
+      }
+    });
+    drawVan(VX, GY, d, t);
+    d.obs.forEach(function (o) { if (o.k === 'gull') drawGull(o, t); });
+  }
+
+  // ---------- drawing: the room ----------
+  function drawCell(r, c, k, t) {
+    var x = ox + c * cs, y = oy + r * cs, i, seed = r * 31 + c * 17 + jobIdx * 101, th = Math.max(5, cs * 0.17);
+    ctx.fillStyle = (r % 2) ? '#b8986c' : '#b19164'; ctx.fillRect(x, y, cs + 0.5, cs + 0.5);
+    ctx.fillStyle = 'rgba(70,45,20,.14)'; ctx.fillRect(x, y, cs + 0.5, 1.2); ctx.fillRect(x, y + cs * 0.5, cs + 0.5, 1);
+    if ((r + c) % 3 === 0) ctx.fillRect(x + cs * 0.5, y, 1, cs * 0.5);
+    ctx.fillStyle = 'rgba(70,45,20,.16)';
+    for (i = 0; i < 4; i++) ctx.fillRect(x + rnd(seed + i) * (cs - 5), y + rnd(seed + i + 9) * (cs - 2), 5, 1.2);
+    if (k.ul) {
+      var ux0 = x, uy0 = y, ux1 = x + cs, uy1 = y + cs;
+      for (i = 0; i < k.walls.length; i++) { var uw = k.walls[i]; if (uw === 'N') uy0 += th; if (uw === 'S') uy1 -= th; if (uw === 'W') ux0 += th; if (uw === 'E') ux1 -= th; }
+      ctx.fillStyle = '#6ea48e'; ctx.fillRect(ux0, uy0, ux1 - ux0 + 0.5, uy1 - uy0);
+      for (i = 0; i < 7; i++) { ctx.fillStyle = i % 2 ? 'rgba(255,255,255,.22)' : 'rgba(20,60,50,.25)'; ctx.fillRect(ux0 + rnd(seed + i * 3) * (ux1 - ux0 - 4), uy0 + rnd(seed + i * 5 + 2) * (uy1 - uy0 - 4), 4, 3); }
+      if (inRoom(r + 1, c)) { ctx.fillStyle = 'rgba(225,235,230,.55)'; ctx.fillRect(ux0, y + cs - 2, ux1 - ux0 + 0.5, 3); }
+    }
+    if (k.deb > 0) {
+      for (i = 0; i < (k.deb > 1 ? 6 : 3); i++) {
+        var s = cs * (k.deb > 1 ? 0.2 : 0.13) * (0.6 + rnd(seed + i * 7));
+        ctx.fillStyle = i % 2 ? '#3d2f25' : '#6b5a4a';
+        ctx.fillRect(x + cs * 0.12 + rnd(seed + i * 11) * (cs * 0.76 - s), y + cs * 0.12 + rnd(seed + i * 13) * (cs * 0.76 - s), s, s * 0.8);
+      }
+    }
+    if (k.gr) {
+      for (i = 0; i < k.walls.length; i++) {
+        var w = k.walls[i], gx = x, gy = y, gw = cs, gh = th;
+        if (w === 'S') gy = y + cs - th; if (w === 'W' || w === 'E') { gw = th; gh = cs; } if (w === 'E') gx = x + cs - th;
+        ctx.fillStyle = '#e0bb80'; ctx.fillRect(gx, gy, gw, gh);
+        ctx.fillStyle = '#5b3a1a';
+        for (var p = 0; p < 4; p++) {
+          if (gw > gh) ctx.fillRect(gx + (p + 0.5) * gw / 4 - 1, gy + gh / 2 - 1, 2, 2); else ctx.fillRect(gx + gw / 2 - 1, gy + (p + 0.5) * gh / 4 - 1, 2, 2);
+        }
+      }
+    }
+    if (k.cp) {
+      var col = job.carpet, ins = cs * 0.24, cx0 = x, cy0 = y, cx1 = x + cs + 0.5, cy1 = y + cs + 0.5;
+      var out = k.door ? k.walls.concat([k.door]) : k.walls, slack = !(trimOrder.length && trimI >= trimOrder.length);
+      ctx.fillStyle = 'rgb(' + col[0] + ',' + col[1] + ',' + col[2] + ')'; ctx.fillRect(cx0, cy0, cx1 - cx0, cy1 - cy0);
+      for (i = 0; i < 9; i++) { ctx.fillStyle = i % 2 ? 'rgba(255,255,255,.10)' : 'rgba(0,0,0,.12)'; ctx.fillRect(cx0 + rnd(seed + i * 2.3) * (cx1 - cx0 - 2), cy0 + rnd(seed + i * 4.1) * (cy1 - cy0 - 5), 1.5, 5); }
+      if (slack) {
+        ctx.strokeStyle = 'rgba(0,0,0,.2)'; ctx.lineWidth = 2;
+        var wy0 = y + cs * (0.25 + rnd(seed + 3) * 0.5), wy1 = y + cs * (0.25 + rnd(seed + 5) * 0.5);
+        ctx.beginPath(); ctx.moveTo(cx0 + 2, wy0); ctx.quadraticCurveTo(x + cs / 2, (wy0 + wy1) / 2 + (rnd(seed + 8) - 0.5) * cs * 0.6, cx1 - 2, wy1); ctx.stroke();
+      }
+    }
+    if (k.fluff > 0) {
+      for (i = 0; i < 4; i++) {
+        var fs = cs * 0.08 * (0.8 + rnd(seed + i * 5));
+        ctx.fillStyle = i % 2 ? 'rgba(255,250,240,.85)' : 'rgba(230,210,170,.75)';
+        ctx.beginPath(); ctx.arc(x + cs * (0.2 + rnd(seed + i * 9) * 0.6), y + cs * (0.2 + rnd(seed + i * 11) * 0.6), fs, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+    if (state === 'play' && (stage === 1 || stage === 3) && isTarget(k)) {
+      ctx.fillStyle = 'rgba(255,240,200,' + (0.10 + 0.08 * Math.sin(t * 0.006)) + ')'; ctx.fillRect(x, y, cs, cs);
+    }
+    if (k.flash > 0) { ctx.fillStyle = 'rgba(255,60,40,' + (k.flash * 0.6) + ')'; ctx.fillRect(x, y, cs, cs); }
+  }
+  function drawWalls(t) {
+    var r, c, s, wt = Math.max(6, cs * 0.14);
+    for (r = 0; r < rows; r++) for (c = 0; c < cols; c++) {
+      var k = cells[r][c]; if (!k) continue;
+      var x = ox + c * cs, y = oy + r * cs;
+      for (s in SIDES) {
+        if (inRoom(r + SIDES[s][0], c + SIDES[s][1])) continue;
+        if (k.door === s) continue;
+        var rx, ry, rw, rh;
+        if (s === 'N') { rx = x - wt; ry = y - wt; rw = cs + 2 * wt; rh = wt; }
+        else if (s === 'S') { rx = x - wt; ry = y + cs; rw = cs + 2 * wt; rh = wt; }
+        else if (s === 'W') { rx = x - wt; ry = y - wt; rw = wt; rh = cs + 2 * wt; }
+        else { rx = x + cs; ry = y - wt; rw = wt; rh = cs + 2 * wt; }
+        ctx.fillStyle = '#efe6d8'; ctx.fillRect(rx, ry, rw, rh);
+        ctx.fillStyle = 'rgba(80,60,40,.18)';
+        if (s === 'N') ctx.fillRect(rx, ry + rh - 2, rw, 2);
+        else if (s === 'S') ctx.fillRect(rx, ry, rw, 2);
+        else if (s === 'W') ctx.fillRect(rx + rw - 2, ry, 2, rh);
+        else ctx.fillRect(rx, ry, 2, rh);
+      }
+    }
+    for (var d = 0; d < doors.length; d++) {
+      var dr = doors[d], dx = ox + dr.c * cs, dy = oy + dr.r * cs, horiz = dr.side === 'N' || dr.side === 'S', bx, by, bw, bh;
+      if (horiz) { bx = dx; bw = cs; bh = wt; by = dr.side === 'N' ? dy - wt : dy + cs; }
+      else { by = dy; bh = cs; bw = wt; bx = dr.side === 'W' ? dx - wt : dx + cs; }
+      ctx.fillStyle = '#4a3a2e'; ctx.fillRect(bx, by, bw, bh);
+      if (dr.bar) {
+        var g = horiz ? ctx.createLinearGradient(0, by, 0, by + bh) : ctx.createLinearGradient(bx, 0, bx + bw, 0);
+        g.addColorStop(0, '#f4f6f8'); g.addColorStop(0.5, '#b8bec4'); g.addColorStop(1, '#7d848b');
+        ctx.fillStyle = g; ctx.fillRect(bx, by, bw, bh);
+      } else if (state === 'play' && stage === 2 && d === doorIdx) {
+        ctx.fillStyle = 'rgba(255,212,138,' + (0.35 + 0.3 * Math.sin(t * 0.01)) + ')'; ctx.fillRect(bx, by, bw, bh);
+      }
+      if (horiz) {
+        ctx.fillStyle = 'rgba(243,233,218,.6)'; ctx.font = '700 ' + Math.max(9, cs * 0.2) + 'px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('DOOR', bx + bw / 2, by + bh / 2 + (dr.side === 'N' ? -wt * 1.6 : wt * 1.6));
+      }
+    }
+  }
+  function drawKicker(x, y, ang, alpha) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(ang); ctx.globalAlpha = alpha;
+    // shadow
+    ctx.fillStyle = 'rgba(0,0,0,.35)'; rr(-26, -4, 48, 12, 4); ctx.fill();
+    // black cushioned knee pad (back)
+    ctx.fillStyle = '#222'; rr(-28, -9, 13, 18, 4); ctx.fill();
+    ctx.fillStyle = '#3c3c40'; rr(-26, -7, 5, 14, 2); ctx.fill();
+    // steel shaft
+    ctx.fillStyle = '#cfd6dc'; ctx.fillRect(-15, -2.5, 24, 5);
+    ctx.fillStyle = '#8b959e'; ctx.fillRect(-15, 0.5, 24, 2);
+    // toothed kicker head (front)
+    ctx.fillStyle = '#e5ebf0'; rr(7, -8, 14, 16, 3); ctx.fill();
+    ctx.fillStyle = '#d98a2b'; ctx.fillRect(10, -6, 6, 12);
+    ctx.fillStyle = '#444'; for (var ti = -5; ti <= 5; ti += 5) ctx.fillRect(20, ti - 1, 3, 2);
+    ctx.restore();
+  }
+  function drawArrows(t) {
+    var sec = trimOrder[trimI]; if (!sec) return;
+    var l = Math.sqrt(sec.ux * sec.ux + sec.uy * sec.uy), ux = sec.ux / l, uy = sec.uy / l;
+    var ang = Math.atan2(uy, ux);
+    var dist = Math.max(70, cs * 1.8), endBack = cs * (sec.corner ? 0.55 : 0.42);
+    var ex = ox + sec.gx * cs - ux * endBack, ey = oy + sec.gy * cs - uy * endBack;
+    var sx = ex - ux * dist, sy = ey - uy * dist;
+    var cyc = (t * 0.0012) % 1;
+    var ease = cyc < 0.72 ? (cyc / 0.72) * (cyc / 0.72) : 1; // accelerate like a kick, hold briefly
+    var fade = cyc < 0.12 ? cyc / 0.12 : (cyc > 0.85 ? (1 - cyc) / 0.15 : 1);
+    // dashed swipe track
+    ctx.save();
+    ctx.strokeStyle = 'rgba(255,212,138,.78)'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+    ctx.setLineDash([7, 7]); ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(ex - ux * 12, ey - uy * 12); ctx.stroke();
+    ctx.setLineDash([]);
+    // chunky glowing arrowhead at wall
+    var a = 15;
+    ctx.fillStyle = '#ffd48a'; ctx.strokeStyle = 'rgba(30,18,8,.75)'; ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(ex + ux * 6, ey + uy * 6);
+    ctx.lineTo(ex - ux * a - uy * a * 0.78, ey - uy * a + ux * a * 0.78);
+    ctx.lineTo(ex - ux * a + uy * a * 0.78, ey - uy * a - ux * a * 0.78);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    // animated knee-kicker sliding along the track
+    var kx = sx + (ex - sx) * ease * 0.78, ky = sy + (ey - sy) * ease * 0.78;
+    drawKicker(kx, ky, ang, 0.92 * fade);
+    // crisp SWIPE pill label
+    var lx = (sx + ex) * 0.5, ly = (sy + ey) * 0.5 + (Math.abs(uy) > 0.7 ? 0 : -26);
+    if (Math.abs(uy) > 0.7) lx += (lx > W * 0.5 ? -44 : 44);
+    ctx.fillStyle = 'rgba(20,14,10,.84)'; rr(lx - 32, ly - 11, 64, 22, 11); ctx.fill();
+    ctx.strokeStyle = '#ffd48a'; ctx.lineWidth = 1.5; rr(lx - 32, ly - 11, 64, 22, 11); ctx.stroke();
+    ctx.fillStyle = '#ffd48a'; ctx.font = '800 11px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('SWIPE!', lx, ly + 0.5);
+    // live swipe trail when player is dragging
+    if (ptr.on && !ptr.used) {
+      var pdx = ptr.x - ptr.sx, pdy = ptr.y - ptr.sy, plen = Math.sqrt(pdx * pdx + pdy * pdy);
+      if (plen > 6) {
+        ctx.strokeStyle = '#fff'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(ptr.sx, ptr.sy); ctx.lineTo(ptr.x, ptr.y); ctx.stroke();
+        drawKicker(ptr.x, ptr.y, Math.atan2(pdy, pdx), 0.95);
+      }
+    }
+    ctx.restore();
+  }
+  function drawTrim(t) {
+    var hw = trimHW(), seg = cs / TN, wt = Math.max(6, cs * 0.14), col = job.carpet, i, p;
+    var cc = 'rgb(' + col[0] + ',' + col[1] + ',' + col[2] + ')';
+    function band(p, a, b, fill) { // a strip along the line, from a to b out from it (negative = into the room)
+      var sx = ox + p.gx * cs, sy = oy + p.gy * cs, lo = Math.min(a, b), hi = Math.max(a, b);
+      ctx.fillStyle = fill;
+      if (p.ny) { var y0 = p.ny > 0 ? sy + lo : sy - hi; ctx.fillRect(sx - seg / 2 - 0.3, y0, seg + 0.6, hi - lo); }
+      else { var x0 = p.nx > 0 ? sx + lo : sx - hi; ctx.fillRect(x0, sy - seg / 2 - 0.3, hi - lo, seg + 0.6); }
+    }
+    for (i = 0; i < trimPts.length; i++) {
+      p = trimPts[i];
+      if (p.st === 0) { band(p, 0, wt + 4, cc); band(p, wt + 1, wt + 4, 'rgba(0,0,0,.25)'); }
+      else if (p.st === 2) { band(p, -hw * 1.1, 0, '#e0bb80'); band(p, -hw * 1.1, -hw * 0.8, 'rgba(0,0,0,.35)'); }
+      else if (p.st === 3) { band(p, 0, wt * 0.8, cc); band(p, wt * 0.6, wt * 0.8, 'rgba(120,30,20,.6)'); }
+    }
+    if (state === 'play' && stage === 5) {
+      var pulse = 0.18 + 0.1 * Math.sin(t * 0.006);
+      for (i = 0; i < trimPts.length; i++) {
+        p = trimPts[i]; if (p.st || p.sec !== trimI) continue;
+        if (trimMode !== 'trim') { band(p, -cs * 0.25, 0, 'rgba(255,212,138,' + (pulse + 0.1) + ')'); continue; }
+        band(p, -hw, hw, 'rgba(120,230,130,' + pulse + ')');
+        if (i % 2 === 0) band(p, -1, 1, 'rgba(255,255,255,.9)');
+      }
+      if (ptr.on && trimMode === 'trim') {
+        ctx.save(); ctx.translate(ptr.x, ptr.y); ctx.rotate(-0.6);
+        ctx.fillStyle = '#d8dde2'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(10, -6); ctx.lineTo(10, 2); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#f2c230'; rr(10, -7, 26, 10, 3); ctx.fill(); ctx.fillStyle = '#333'; ctx.fillRect(18, -3, 10, 2);
+        ctx.restore();
+      }
+    }
+  }
+
+  function drawRoomBg(t, mode) {
+    var fy = H * 0.42, s = Math.min(W / 360, H / 640) * 0.85, i;
+    var wg = ctx.createLinearGradient(0, 0, 0, fy); wg.addColorStop(0, '#dfd2bc'); wg.addColorStop(1, '#ede3d1');
+    ctx.fillStyle = wg; ctx.fillRect(0, 0, W, fy);
+    ctx.strokeStyle = 'rgba(130,105,80,.10)'; ctx.lineWidth = 2;
+    for (i = 12; i < W; i += 24) { ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, fy); ctx.stroke(); }
+    // ceiling pendant lamp & warm cone
+    ctx.strokeStyle = '#5a4a3a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(W * 0.5, 0); ctx.lineTo(W * 0.5, 22); ctx.stroke();
+    ctx.fillStyle = 'rgba(255,236,170,.16)'; ctx.beginPath(); ctx.moveTo(W * 0.5 - 16, 36); ctx.lineTo(W * 0.5 + 16, 36); ctx.lineTo(W * 0.5 + 95, fy); ctx.lineTo(W * 0.5 - 95, fy); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#d4b483'; ctx.beginPath(); ctx.moveTo(W * 0.5 - 12, 22); ctx.lineTo(W * 0.5 + 12, 22); ctx.lineTo(W * 0.5 + 22, 38); ctx.lineTo(W * 0.5 - 22, 38); ctx.closePath(); ctx.fill();
+    // framed picture & dado rail
+    ctx.fillStyle = '#7a5a3a'; ctx.fillRect(W * 0.14, 52, 48, 36); ctx.fillStyle = '#a3bcc8'; ctx.fillRect(W * 0.14 + 4, 56, 40, 28);
+    ctx.fillStyle = '#5c7c52'; ctx.beginPath(); ctx.moveTo(W * 0.14 + 4, 84); ctx.lineTo(W * 0.14 + 22, 68); ctx.lineTo(W * 0.14 + 44, 84); ctx.fill();
+    ctx.fillStyle = '#f2eadc'; ctx.fillRect(0, fy - 42, W, 4); ctx.fillStyle = 'rgba(0,0,0,.08)'; ctx.fillRect(0, fy - 38, W, 2);
+    ctx.fillStyle = '#f5f0e6'; ctx.fillRect(0, fy - 10, W, 10); ctx.fillStyle = 'rgba(0,0,0,.15)'; ctx.fillRect(0, fy - 1, W, 2);
+    if (mode === 'floor') {
+      ctx.fillStyle = '#a5845c'; ctx.fillRect(0, fy, W, H - fy);
+      ctx.strokeStyle = 'rgba(60,40,20,.25)'; ctx.lineWidth = 1;
+      for (i = 0; i < 6; i++) { ctx.beginPath(); ctx.moveTo(0, fy + i * 16); ctx.lineTo(W, fy + i * 16); ctx.stroke(); }
+      for (i = 0; i < 18; i++) {
+        ctx.fillStyle = i % 3 ? '#d8dde2' : '#4a3a2a';
+        ctx.fillRect(W * 0.08 + rnd(i * 13) * W * 0.84, fy + 6 + rnd(i * 7) * 52, i % 3 ? 5 : 3, 2);
+      }
+      ctx.save(); ctx.translate(W * 0.62, fy + 22); ctx.rotate(0.25);
+      ctx.fillStyle = '#c83228'; rr(-12, -8, 24, 16, 2); ctx.fill();
+      ctx.fillStyle = '#f4d03f'; ctx.fillRect(-9, -4, 18, 5);
+      ctx.restore();
+    } else {
+      ctx.fillStyle = '#6c7246'; ctx.fillRect(0, fy, W, H - fy);
+      ctx.fillStyle = 'rgba(195,155,70,.24)';
+      for (i = 0; i < W; i += 28) for (var j = 0; j < 90; j += 22) {
+        ctx.beginPath(); ctx.moveTo(i + 14, fy + j); ctx.lineTo(i + 24, fy + j + 11); ctx.lineTo(i + 14, fy + j + 22); ctx.lineTo(i + 4, fy + j + 11); ctx.closePath(); ctx.fill();
+      }
+    }
+    if (mode === 'packed') {
+      ctx.save(); ctx.translate(W * 0.04, fy - 6); ctx.scale(s * 0.68, s * 0.68); drawItem('piano', t, false); ctx.restore();
+      ctx.save(); ctx.translate(W * 0.54, fy - 4); ctx.scale(s * 0.72, s * 0.72); drawItem('sofa', t, false); ctx.restore();
+      ctx.save(); ctx.translate(W * 0.33, fy + 16); ctx.scale(s * 0.92, s * 0.92); drawItem('wardrobe', t, false); ctx.restore();
+      ctx.save(); ctx.translate(W * 0.05, fy + 20); ctx.scale(s * 0.78, s * 0.78); drawItem('bike', t, false); ctx.restore();
+      ctx.save(); ctx.translate(W * 0.68, fy + 20); ctx.scale(s * 0.82, s * 0.82); drawItem('tank', t, false); ctx.restore();
+    }
+  }
+  function drawHendry(x, y, t, on) {
+    var vib = on && !calm ? Math.sin(t * 0.05) * 1.4 : 0;
+    ctx.save(); ctx.translate(x, y);
+    // nozzle at pointer tip
+    ctx.fillStyle = '#222'; rr(-13, -4, 26, 8, 3); ctx.fill();
+    ctx.fillStyle = '#555'; ctx.fillRect(-10, -2, 20, 2);
+    // hose curving up to Hendry
+    var hx = 28, hy = -28 + vib;
+    ctx.strokeStyle = '#222'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(0, -3); ctx.quadraticCurveTo(8, -24, hx - 12, hy + 2); ctx.stroke();
+    // Hendry's red body & black domed bowler hat
+    ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.beginPath(); ctx.ellipse(hx, hy + 18, 17, 6, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#1c1c1c'; circ(hx - 10, hy + 15, 4); circ(hx + 10, hy + 15, 4);
+    ctx.fillStyle = '#d32f2f'; rr(hx - 15, hy - 10, 30, 26, 7); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.18)'; rr(hx - 12, hy - 7, 6, 18, 3); ctx.fill();
+    ctx.fillStyle = '#1f1f1f'; ctx.beginPath(); ctx.arc(hx, hy - 9, 15, Math.PI, 0); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.22)'; ctx.beginPath(); ctx.arc(hx - 5, hy - 15, 4, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#1f1f1f'; ctx.fillRect(hx - 17, hy - 11, 34, 4);
+    // cheeky googly eyes & big smile
+    ctx.fillStyle = '#fff'; circ(hx - 5, hy - 1, 4.2); circ(hx + 5, hy - 1, 4.2);
+    ctx.fillStyle = '#111'; circ(hx - 6, hy, 2); circ(hx + 4, hy, 2);
+    ctx.strokeStyle = '#111'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(hx, hy + 5, 6, 0.15, Math.PI - 0.15); ctx.stroke();
+    ctx.restore();
+  }
+  function drawBrush(x, y, t, sweep) {
+    ctx.save(); ctx.translate(x, y);
+    ctx.rotate(-0.45 + (sweep && !calm ? Math.sin(t * 0.03) * 0.14 : 0));
+    ctx.fillStyle = 'rgba(0,0,0,.22)'; ctx.beginPath(); ctx.ellipse(0, 6, 17, 5, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#d4a36a'; rr(-2.5, -44, 5, 38, 2); ctx.fill();
+    ctx.fillStyle = '#c8432e'; rr(-3, -44, 6, 8, 2); ctx.fill();
+    ctx.fillStyle = '#9c6631'; rr(-17, -9, 34, 8, 3); ctx.fill();
+    ctx.fillStyle = '#e0be78'; ctx.fillRect(-16, -1, 32, 10);
+    ctx.strokeStyle = '#9a7838'; ctx.lineWidth = 1.2;
+    for (var i = -13; i <= 13; i += 4) { ctx.beginPath(); ctx.moveTo(i, -1); ctx.lineTo(i + (i < 0 ? -1 : 1), 9); ctx.stroke(); }
+    ctx.restore();
+  }
+  function frame(t) {
+    var dt = Math.max(0, Math.min((t - last) / 1000 || 0, 0.05)); last = t;
+    if (toastT > 0) { toastT -= dt * 1000; if (toastT <= 0) elToast.className = ''; }
+    if (mistakeCd > 0) mistakeCd -= dt; if (tickCd > 0) tickCd -= dt;
+    if (state === 'drive') updateDrive(dt);
+    if (state === 'garden') updateGarden(dt);
+    if (state === 'shove') updateShove(dt);
+    tickTexts(dt);
+    drawWave(t);
+    if (state === 'play') {
+      timeLeft -= dt;
+      if (stage === 2) {
+        mPos += mDir * mSpeed * dt; if (mPos > 1) { mPos = 1; mDir = -1; } if (mPos < 0) { mPos = 0; mDir = 1; }
+        mark.style.left = (mPos * 100) + '%';
+      }
+      if (timeLeft <= 0) { timeLeft = 0; fail(); }
+      var s = Math.ceil(timeLeft); elTime.textContent = Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2);
+      elTime.className = s <= 10 ? 'low' : '';
+    }
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    ctx.fillStyle = '#17120f'; ctx.fillRect(0, 0, W, H);
+    var sx = 0, sy = 0;
+    if (shake > 0) { sx = (Math.random() - .5) * shake; sy = (Math.random() - .5) * shake; shake *= 0.85; if (shake < 0.4) shake = 0; }
+    ctx.translate(sx, sy);
+    if (state === 'garden') drawGarden(t);
+    else if (state === 'shove') drawShove(t);
+    else if (state === 'waste') drawWaste(t);
+    else if (state === 'door' && atDoor === 'door') drawDoorway(t);
+    else if (state === 'door' && atDoor) drawRoomBg(t, atDoor);
+    else if (state === 'menu' || state === 'call' || state === 'drive' || state === 'door') { if (!D) D = newDrive(); drawStreet(t); }
+    else if (cells) {
+      ctx.fillStyle = 'rgba(0,0,0,.35)';
+      for (var r = 0; r < rows; r++) for (var c = 0; c < cols; c++) if (cells[r][c]) ctx.fillRect(ox + c * cs + 6, oy + r * cs + 10, cs + 8, cs + 8);
+      for (r = 0; r < rows; r++) for (c = 0; c < cols; c++) { var k = cells[r][c]; if (k) { if (k.flash > 0) k.flash = Math.max(0, k.flash - dt * 2.5); drawCell(r, c, k, t); } }
+      drawWalls(t);
+      if (trimPts.length) drawTrim(t);
+      if (state === 'play' && stage === 5 && trimMode === 'stretch') drawArrows(t);
+      if (state === 'play' && stage === 0 && (ptr.on || ptr.hover)) {
+        drawBrush(ptr.on ? ptr.x : ptr.hx, ptr.on ? ptr.y : ptr.hy, t, ptr.on);
+      } else if (state === 'play' && stage === 6 && (ptr.on || ptr.hover)) {
+        drawHendry(ptr.on ? ptr.x : ptr.hx, ptr.on ? ptr.y : ptr.hy, t, ptr.on);
+      } else if (ptr.on && state === 'play' && stage === 1) {
+        ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(ptr.x, ptr.y, cs * 0.38, 0, Math.PI * 2); ctx.stroke();
+      }
+      cv.style.cursor = (state === 'play' && (stage === 0 || stage === 6) && ptr.hover) ? 'none' : '';
+    }
+    requestAnimationFrame(frame);
+  }
+
+  // ---------- input ----------
+  function pos(e) { var b = cv.getBoundingClientRect(); return { x: e.clientX - b.left, y: e.clientY - b.top }; }
+  function at(px, py) {
+    if (stage === 5) { trimAt(px, py); return; }
+    var c = Math.floor((px - ox) / cs), r = Math.floor((py - oy) / cs), key = r + ',' + c;
+    if (key === ptr.lastKey) return; ptr.lastKey = key; work(r, c);
+  }
+  function drags() { return stage < 2 || (stage === 5 && trimMode === 'trim') || stage === 6; }
+  cv.addEventListener('pointerdown', function (e) {
+    e.preventDefault(); audio();
+    if (state === 'drive') {
+      var q0 = pos(e), sg = D.shug;
+      if (sg && sg.st === 'wait' && Math.abs(q0.x - sg.x) < 45 && q0.y > GY - 170 && q0.y < GY + 10) { pickShug(); return; }
+      hop(); return;
+    }
+    if (state === 'shove') { shoveTap(); return; }
+    if (state === 'garden') { var g0 = pos(e); ptr.on = true; ptr.id = e.pointerId; GD.tx = g0.x; GD.ty = g0.y; return; }
+    if (state !== 'play' || stage === 2) return;
+    var q = pos(e);
+    ptr.on = true; ptr.id = e.pointerId; ptr.x = ptr.sx = q.x; ptr.y = ptr.sy = q.y;
+    ptr.t0 = performance.now(); ptr.used = false; ptr.lastKey = '';
+    if (drags()) at(ptr.x, ptr.y);
+  });
+  window.addEventListener('pointermove', function (e) {
+    if (e.pointerType === 'mouse') { var hq = pos(e); ptr.hx = hq.x; ptr.hy = hq.y; ptr.hover = hq.x >= 0 && hq.x <= W && hq.y >= 0 && hq.y <= H; }
+    if (state === 'garden' && ptr.on && e.pointerId === ptr.id) { var g1 = pos(e); GD.tx = g1.x; GD.ty = g1.y; return; }
+    if (!ptr.on || e.pointerId !== ptr.id || state !== 'play' || stage === 2) return;
+    var q = pos(e), x1 = q.x, y1 = q.y;
+    if (drags()) {
+      var x0 = ptr.x, y0 = ptr.y, d = Math.sqrt((x1 - x0) * (x1 - x0) + (y1 - y0) * (y1 - y0));
+      var n = Math.max(1, Math.ceil(d / (cs / 6)));
+      for (var i = 1; i <= n && ptr.on && drags() && state === 'play'; i++) at(x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n);
+    } else if (!ptr.used) {
+      var dx = x1 - ptr.sx, dy = y1 - ptr.sy, len = Math.sqrt(dx * dx + dy * dy);
+      var thr = stage === 5 ? Math.max(46, cs * 1.15) : cs * 1.2;
+      if (len >= thr) { ptr.used = true; gesture(ptr.sx, ptr.sy, dx, dy, performance.now() - ptr.t0); }
+    }
+    ptr.x = x1; ptr.y = y1;
+  });
+  cv.addEventListener('pointerleave', function () { ptr.hover = false; });
+  function up(e) {
+    if (e.pointerId === ptr.id) {
+      if (state === 'play' && stage === 5 && trimMode === 'stretch' && !ptr.used) {
+        var udx = ptr.x - ptr.sx, udy = ptr.y - ptr.sy;
+        if (Math.sqrt(udx * udx + udy * udy) >= 16) toast('Longer swipe towards the arrow!');
+      }
+      ptr.on = false; ptr.lastKey = '';
+    }
+  }
+  window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+  cutBtn.addEventListener('click', cut);
+  stopBtn.addEventListener('click', function () { audio(); pickShug(); });
+  window.addEventListener('keydown', function (e) {
+    if (e.code === 'Space') { e.preventDefault(); audio(); if (state === 'drive') hop(); else if (state === 'shove') shoveTap(); else cut(); }
+  });
+
+  layout(); menu();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
