@@ -188,6 +188,15 @@
   @keyframes pop { from { transform: scale(.85); opacity: 0; } to { transform: none; opacity: 1; } }
   #chips { display: flex; flex-direction: column; gap: 8px; padding-top: 6px; }
   #chips button { padding: 11px; font-size: 16px; }
+  /* Portrait only: a phone on its side gets this screen and the game holds (the desktop frame is always upright) */
+  #upright { position: absolute; inset: 0; z-index: 30; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+    text-align: center; padding: 24px; background: #17120f; color: #f3e9da; }
+  #upright i { font-style: normal; font-size: 54px; display: block; animation: upr 2.4s ease-in-out infinite; }
+  #upright b { font-size: 22px; font-weight: 800; color: #ffd48a; }
+  #upright span { font-size: 16px; line-height: 1.4; opacity: .85; }
+  @keyframes upr { 0%, 30% { transform: rotate(-90deg); } 60%, 100% { transform: none; } }
+  @media (orientation: landscape) and (max-height: 559px) { #upright { display: flex; } }
+  @media (prefers-reduced-motion: reduce) { #upright i { animation: none; } }
   .tbar { position: relative; height: 22px; border-radius: 11px; background: rgba(255,255,255,.12); overflow: hidden; }
   .tbar i { position: absolute; left: 0; top: 0; bottom: 0; width: 100%; background: #e2614c; }
   .tbar span { position: relative; z-index: 1; display: block; text-align: center; font-size: 12px; font-weight: 800; line-height: 22px; color: #fff; letter-spacing: .03em; }
@@ -226,6 +235,7 @@
   <p id="sub"></p>
   <div id="btns"></div>
 </div></div>
+<div id="upright"><i>📱</i><b>Turn your phone upright</b><span>The clock's stopped.<br>Don't tell the office.</span></div>
 </div>
 <script>
 (function () {
@@ -280,6 +290,9 @@
   var elTitle = document.getElementById('title'), elMsg = document.getElementById('msg'), elSub = document.getElementById('sub');
   var elStars = document.getElementById('stars'), elBtns = document.getElementById('btns');
   var calm = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  // Portrait only: while a phone is on its side the upright screen covers the game, and the game holds where it is.
+  var sideMQ = window.matchMedia ? window.matchMedia('(orientation: landscape) and (max-height: 559px)') : null;
+  function sideways() { return !!(sideMQ && sideMQ.matches); }
 
   var W = 0, H = 0, DPR = 1, cs = 40, ox = 0, oy = 0, VX = 100, GY = 400;
   var jobIdx = 0, lap = 0, totalStars = 0, job, cells, rows, cols, doors, stage = 0, state = 'menu';
@@ -458,6 +471,7 @@
     ox = Math.round((W - cs * cols) / 2); oy = Math.round(top + (H - top - bot - cs * rows) / 2);
   }
   window.addEventListener('resize', layout);
+  window.addEventListener('resize', function () { if (elChips && elChips.firstChild) fitChat(); });
 
   // ---------- cards ----------
   function showCard(o) {
@@ -484,9 +498,17 @@
   function chatOpen(who, mode) {
     chatTok++; clearNag();
     chatMode = mode || (who.indexOf('📞') >= 0 ? 'call' : (who.indexOf('💬') >= 0 || who.indexOf('📵') >= 0) ? 'sms' : 'speech');
-    elChat.className = chatMode; elLog.innerHTML = ''; elChips.innerHTML = ''; elChatWho.innerHTML = who; chatMood();
+    elChat.className = chatMode; elChat.style.height = ''; elLog.innerHTML = ''; elChips.innerHTML = ''; elChatWho.innerHTML = who; chatMood();
   }
-  function chatClose() { chatTok++; clearNag(); elChat.className = 'hide'; }
+  function chatClose() { chatTok++; clearNag(); elChat.className = 'hide'; elChat.style.height = ''; }
+  // The line being answered stays readable above its buttons: on a short screen the chat grows up over the scene to make room.
+  function fitChat() {
+    elChat.style.height = '';
+    var bs = elLog.getElementsByClassName('b'), lastB = bs[bs.length - 1];
+    var need = Math.max(96, (lastB ? lastB.offsetHeight : 0) + 18), room = elLog.clientHeight;
+    if (room < need) elChat.style.height = Math.min(elChat.parentNode.clientHeight * 0.9, elChat.offsetHeight + need - room) + 'px';
+    elLog.scrollTop = elLog.scrollHeight;
+  }
   function chatMood() { elChatMood.textContent = moodStr().replace('Kettle-o-meter: ', ''); }
   function bubble(cls, html, who) {
     var d = document.createElement('div'); d.className = 'b ' + cls;
@@ -506,6 +528,7 @@
     var tok = chatTok, i = 0;
     (function next() {
       if (tok !== chatTok) return;
+      if (sideways()) { setTimeout(next, 300); return; } // on its side: the conversation waits
       if (i >= lines.length) { if (cb) cb(); return; }
       var L = lines[i++], k = L[0];
       if (k === 'me' || k === 'sys' || k === 'up' || k === 'down') {
@@ -536,6 +559,7 @@
   }
   function ask(opts, nags, nagKind, timer) {
     var tok = chatTok; elChips.innerHTML = '';
+    var elNote = document.getElementById('note'); if (elNote.className === 'on') { clearTimeout(noteT); elNote.className = ''; } // nothing talks over a question
     opts.forEach(function (o) {
       var b = document.createElement('button'); b.innerHTML = o[0];
       b.addEventListener('click', function () { if (tok !== chatTok) return; audio(); clearNag(); elChips.innerHTML = ''; o[1](); });
@@ -545,6 +569,7 @@
     clearNag(); var n = 0;
     if (nags) nagT = setInterval(function () {
       if (tok !== chatTok || n >= nags.length) { clearNag(); return; }
+      if (sideways()) return;
       var nt = nags[n++]; bubble(nagKind || 'them', nt); if (chatMode !== 'sms') mumble(nagKind || 'them', nt); else blip('them');
     }, 5500);
     if (timer) { // a countdown: dither and the choice is made for you
@@ -554,7 +579,7 @@
       setTimeout(function () { fill.style.transition = 'width ' + timer.secs + 's linear'; fill.style.width = '0%'; }, 30);
       var tk = setInterval(function () {
         if (tok !== chatTok || !elChips.contains(bar)) { clearInterval(tk); return; }
-        if (document.hidden) { // minimised: the countdown holds where it is
+        if (document.hidden || sideways()) { // minimised or on its side: the countdown holds where it is
           if (!bar.held) { bar.held = true; fill.style.transition = 'none'; fill.style.width = (left / timer.secs * 100) + '%'; }
           return;
         }
@@ -563,6 +588,7 @@
         if (left <= 0) { clearInterval(tk); clearNag(); elChips.innerHTML = ''; timer.fn(); }
       }, 1000);
     }
+    fitChat();
   }
   function clearNag() { if (nagT) clearInterval(nagT); nagT = null; }
   function shift(n, extra) { mood += n; chatMood(); return [n >= 0 ? 'up' : 'down', '☕ ' + (n >= 0 ? '+' : '') + n + (extra || '')]; }
@@ -609,15 +635,36 @@
     ['THE OFFICE', 'Boss says no overtime this week.'],
     ['THE OFFICE', 'She\'s asking if you\'ll do her stairs too. For free.']
   ];
+  // While you're in a conversation the office still texts: it buzzes in your pocket and the badge climbs, but nothing
+  // pops up over the question. Once the chat's over, the office follows up on what you didn't read.
+  var missed = 0, missedWait = -1, missedIdx = 0;
+  var MISSED_TEXTS = [
+    ['THE OFFICE', function (n) { return n > 1 ? 'Ignore the last ' + n + ' messages.' : 'Ignore last message.'; }],
+    ['THE OFFICE', 'Hello?? Why are you no\' answering?'],
+    ['STANLEY', 'Office says you\'re ignoring them. Respect.']
+  ];
+  function pocketBuzz() { phoneBuzz(0.14, 0.1); setTimeout(function () { phoneBuzz(0.14, 0.1); }, 230); }
   function tickTexts(dt) {
     var active = state === 'garden' || state === 'shove' || state === 'play' || state === 'door' || state === 'waste';
     elUnread.style.display = state === 'menu' || state === 'over' ? 'none' : 'flex';
     if (!active) return;
+    var busy = elChat.className !== 'hide';
+    if (!busy && missed) {
+      if (missedWait < 0) missedWait = 1.5;
+      missedWait -= dt;
+      if (missedWait <= 0) {
+        var f = MISSED_TEXTS[missedIdx++ % MISSED_TEXTS.length];
+        note('💬 <b>' + f[0] + '</b><br>' + (typeof f[1] === 'function' ? f[1](missed) : f[1]));
+        missed = 0; missedWait = -1; nextTextIn = Math.max(nextTextIn, 9);
+      }
+      return;
+    }
     nextTextIn -= dt;
     if (nextTextIn <= 0) {
+      nextTextIn = 12 + Math.random() * 6;
+      if (busy) { missed++; bumpUnread(); pocketBuzz(); return; } // bzzz. You don't look.
       var m = SHIFT_TEXTS[textIdx++ % SHIFT_TEXTS.length];
       note('💬 <b>' + m[0] + '</b><br>' + m[1]);
-      nextTextIn = 12 + Math.random() * 6;
     }
   }
   var OFFICE_NOTES = ['She wants to know if you\'re bringing the carpet.', 'Can you do a quote in Dyce after? It\'s on your way.',
@@ -628,6 +675,7 @@
   // ---------- the phone call ----------
   function startJob() {
     loadJob(); mood = 50; penalty = 0; atDoor = false; flags = { dunts: 0, gnomes: 0 }; lastResp = ''; declines = 0;
+    missed = 0; missedWait = -1; if (jobIdx === 0) missedIdx = 0;
     clockMin = CALLS[jobIdx].at; D = newDrive(); state = 'call'; elHud.style.display = 'none'; hidePanel();
     chatClose(); callScreen();
   }
@@ -673,17 +721,18 @@
     });
     elCsReplies.className = '';
   });
-  function phoneBuzz(dur) {
+  function phoneBuzz(dur, vol) {
     if (sndMode === 2 || !wake()) return;
+    var pk = vol || 0.26;
     try {
       var t = actx.currentTime, o = actx.createOscillator(), o2 = actx.createOscillator(), lfo = actx.createOscillator();
       var lg = actx.createGain(), f = actx.createBiquadFilter(), g = actx.createGain();
       o.type = 'sawtooth'; o.frequency.value = 148;
       o2.type = 'square'; o2.frequency.value = 310;
       f.type = 'bandpass'; f.frequency.value = 290; f.Q.value = 1.2;
-      lfo.type = 'sine'; lfo.frequency.value = 26; lg.gain.value = 0.11;
-      g.gain.setValueAtTime(0.001, t); g.gain.linearRampToValueAtTime(0.26, t + 0.02);
-      g.gain.setValueAtTime(0.26, t + dur - 0.03); g.gain.linearRampToValueAtTime(0.001, t + dur);
+      lfo.type = 'sine'; lfo.frequency.value = 26; lg.gain.value = 0.11 * pk / 0.26;
+      g.gain.setValueAtTime(0.001, t); g.gain.linearRampToValueAtTime(pk, t + 0.02);
+      g.gain.setValueAtTime(pk, t + dur - 0.03); g.gain.linearRampToValueAtTime(0.001, t + dur);
       lfo.connect(lg); lg.connect(g.gain);
       o.connect(f); o2.connect(f); f.connect(g); g.connect(actx.destination);
       o.start(t); o2.start(t); lfo.start(t); o.stop(t + dur); o2.stop(t + dur); lfo.stop(t + dur);
@@ -725,7 +774,7 @@
     playVoice('office');
     var c = CALLS[jobIdx], lines = [];
     lines.push(['them', declines ? 'FINALLY. Why are you no\' answering your phone?' : 'Aye, it\'s the office.']);
-    if (shugLast) { lines.push(['them', 'Getting blades, aye? Funny, you\'ve bought blades six times this week. And was that Stanley in your van?']); shugLast = false; }
+    if (shugLast) { lines.push(['them', 'Getting blades, aye? Funny, you\'ve bought blades six times this week. And was that Stanley in your van? Don\'t answer that.']); shugLast = false; }
     lines.push(['them', c.line]);
     says(lines, function () { callChoices(false); });
   }
@@ -1046,13 +1095,15 @@
     if (jobIdx > 0) { jobDoor(); return; }
     chatOpen('🏠 The customer <small>· on a video call</small>');
     setTimeout(function () { if (state === 'door' && jobIdx === 0) playVoice('morning'); }, 1500);
+    // One question at a time: each gripe is settled before the next one comes, and the question the
+    // buttons answer ("you're late") is said last, right above them.
     var lines = [['sys', '<i>Ding dong. The door opens. Headset on. Laptop under her arm. Eleven faces on the screen.</i>'],
-                 ['cust', '<i>(to laptop)</i> Sorry, one sec, everyone. It\'s the carpet man.'],
-                 ['cust', '<i>(whispering)</i> You\'re late. I was told <b>morning</b>.']];
-    if (flags.lawn) lines.push(['cust', '<i>(whispering)</i> And did you just walk across his lawn?']);
+                 ['cust', '<i>(to laptop)</i> Sorry, one sec, everyone. It\'s the carpet man.']];
+    if (flags.lawn) lines.push(['cust', '<i>(whispering)</i> Did you just walk across his lawn?'], ['sys', flags.shug ? '<i>Two sets of boot prints say yes.</i>' : '<i>The size 11 prints say yes.</i>']);
     if (flags.shug) lines.push(['cust', flags.lawn ? '<i>(whispering)</i> The pair of you. Straight across it.' : '<i>(whispering)</i> Your pal walked straight across the lawn, by the way.'], shift(-4));
-    if (flags.gnomes) lines.push(['cust', '<i>(whispering)</i> And what happened to Wee Gordon?'], ['sys', '<i>Wee Gordon is a gnome. Wee Gordon is face down.</i>'], shift(-3 * flags.gnomes));
+    if (flags.gnomes) lines.push(['cust', '<i>(whispering)</i> ' + (flags.lawn || flags.shug ? 'And what' : 'What') + ' happened to Wee Gordon?'], ['sys', '<i>Wee Gordon is a gnome. Wee Gordon is face down.</i>'], shift(-3 * flags.gnomes));
     if (!flags.lawn && !flags.shug) lines.push(['cust', '<i>(whispering)</i> Nice to see someone using the path, at least.'], shift(4));
+    lines.push(['cust', '<i>(whispering)</i> ' + (flags.lawn || flags.shug ? 'And you\'re' : 'But you\'re') + ' late. I was told <b>morning</b>.']);
     says(lines, function () {
       ask([
         ['Blame the office', function () { says([['me', 'Sorry, the office never tells us anything.'], ['cust', '<i>(whispering)</i> Aye, it\'s aye the office.'], ['cust', '<i>(to laptop)</i> No, not you, Margaret.'], shift(8)], afterHello); }],
@@ -1066,7 +1117,7 @@
   function jobDoor() {
     var next = function () { if (flags.shug) shugBeat(oldFloor); else oldFloor(); };
     var intro = [];
-    if (flags.lawn) intro.push(['cust', 'Did you just walk across the lawn?'], shift(-6));
+    if (flags.lawn) intro.push(['cust', 'Did you just walk across the lawn?'], ['sys', '<i>The size 11 prints say yes.</i>'], shift(-6));
     if (flags.gnomes) intro.push(['cust', 'And mind Wee Gordon!'], shift(-3 * flags.gnomes));
     if (jobIdx === 1) {
       // nobody comes to the door. Somebody's in. He's just not getting up.
@@ -2203,6 +2254,7 @@
   }
   function frame(t) {
     var dt = Math.max(0, Math.min((t - last) / 1000 || 0, 0.05)); last = t;
+    if (sideways()) dt = 0;
     if (toastT > 0) { toastT -= dt * 1000; if (toastT <= 0) elToast.className = ''; }
     if (mistakeCd > 0) mistakeCd -= dt; if (tickCd > 0) tickCd -= dt;
     if (state === 'drive') updateDrive(dt);
