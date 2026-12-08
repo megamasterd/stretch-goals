@@ -13,7 +13,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { height: 100%; overflow: hidden; background: #17120f; }
+  html, body { height: 100%; overflow: hidden; background: #17120f; overscroll-behavior: none; }
   body { font-family: ui-rounded, system-ui, -apple-system, "Segoe UI", sans-serif; color: #f3e9da;
     -webkit-user-select: none; user-select: none; touch-action: none; display: flex; align-items: center; justify-content: center; }
   #app { position: relative; width: 100%; height: 100%; overflow: hidden; background: #17120f; }
@@ -87,7 +87,19 @@
   .so-sig { position: relative; border-bottom: 1px solid #4a3c2f; height: 42px; margin: 8px 0 4px; display: flex; align-items: flex-end; justify-content: space-between; }
   .so-sig span { font-size: 10px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: #6e5c4a; padding-bottom: 2px; }
   .so-sig svg { position: absolute; right: 6px; bottom: 2px; width: 150px; height: 38px; }
-  .so-sig svg path { stroke-dasharray: 280; stroke-dashoffset: 280; animation: signDraw .65s ease-out .15s forwards; }
+  .so-sig svg path { stroke-dasharray: 280; stroke-dashoffset: 280; animation: signDraw .65s ease-out .85s forwards; }
+  /* At the door she's glowing: the quote and the signature pop in, warm. Then the review slams down on top and the glow goes out. */
+  .so-door { position: relative; margin: 8px -6px 0; padding: 1px 6px 2px; border-radius: 8px; background: rgba(255,214,120,.22);
+    animation: doorPop .5s cubic-bezier(.22,1.3,.36,1) .3s both, doorGlow 1.1s ease-in-out .8s infinite alternate; }
+  @keyframes doorPop { from { opacity: 0; transform: scale(.82); } to { opacity: 1; transform: none; } }
+  @keyframes doorGlow { from { box-shadow: 0 0 0 2px rgba(240,180,60,.35), 0 0 8px rgba(255,190,60,.3); } to { box-shadow: 0 0 0 3px rgba(240,180,60,.75), 0 0 22px rgba(255,190,60,.8); } }
+  .so-door.dim { animation: none; background: rgba(130,100,60,.06); box-shadow: none; transition: background .25s, box-shadow .25s; }
+  .so-tp.slam { position: relative; z-index: 2; margin-top: -26px; transform: rotate(-2.5deg); box-shadow: 0 10px 22px rgba(0,0,0,.32);
+    animation: tpSlam .34s cubic-bezier(.55,0,.8,.2) both; }
+  @keyframes tpSlam { 0% { opacity: 0; transform: translateY(-50px) scale(1.9) rotate(-11deg); } 85% { opacity: 1; transform: scale(.97) rotate(-2.5deg); } 100% { opacity: 1; transform: rotate(-2.5deg); } }
+  .card.sheet.thud { animation: thud .34s ease-out .3s; }
+  @keyframes thud { 0%, 100% { transform: none; } 20% { transform: translate(-5px, 4px); } 45% { transform: translate(4px, -3px); } 70% { transform: translate(-2px, 1px); } }
+  @media (prefers-reduced-motion: reduce) { .so-door, .so-tp.slam, .card.sheet.thud { animation: none; } }
   @keyframes signDraw { to { stroke-dashoffset: 0; } }
   .so-wait { margin-top: 10px; text-align: center; font-size: 13px; color: #7a6c5d; font-style: italic; padding: 6px 0; }
   .so-tp { margin-top: 10px; background: #fff; border: 1px solid #d7cfc2; border-radius: 8px; padding: 9px 10px; text-align: left; }
@@ -416,7 +428,16 @@
     if (sndMode < 2) { audio(); beep(660, 0.08, 'triangle', 0.14); syncMusic(); }
     else { stopRing(); stopMusic(); }
   });
-  window.addEventListener('pointerdown', function () { audio(); }, { passive: true });
+  window.addEventListener('pointerdown', function () { audio(); armBack(); }, { passive: true });
+  // A swipe in from the screen edge is the phone's Back. One spare history entry, added under a tap (Android skips one
+  // added without a tap), catches it and the game stays put; the next tap sets it again. Two Backs in a row still leave.
+  var backArmed = false;
+  function armBack() { if (backArmed || state === 'menu') return; try { history.pushState({ sg: 1 }, ''); backArmed = true; } catch (e) {} }
+  window.addEventListener('popstate', function () {
+    if (!backArmed) return;
+    backArmed = false;
+    if (state !== 'menu') toast('Nice try. You\'re still on the job.');
+  });
   window.addEventListener('keydown', function () { audio(); }, { passive: true });
 
   function audio() {
@@ -467,7 +488,7 @@
     VX = Math.round(W * 0.27); GY = Math.round(H * 0.6);
     if (!cells) return;
     var top = 150, bot = 120;
-    cs = Math.floor(Math.min((W - 36) / cols, (H - top - bot) / rows, 70));
+    cs = Math.floor(Math.min((W - 72) / cols, (H - top - bot) / rows, 70)); // 36px each side: a swipe in from the edge is the phone's Back
     ox = Math.round((W - cs * cols) / 2); oy = Math.round(top + (H - top - bot - cs * rows) / 2);
   }
   window.addEventListener('resize', layout);
@@ -481,7 +502,7 @@
     elStars.style.display = o.stars != null ? 'block' : 'none';
     if (o.stars != null) elStars.innerHTML = '★★★'.slice(0, o.stars) + '<i>' + '★★★'.slice(o.stars) + '</i>';
     elMsg.innerHTML = o.msg || ''; elSub.innerHTML = o.sub || ''; elSub.style.display = o.sub ? '' : 'none';
-    elBtns.innerHTML = '';
+    elBtns.innerHTML = ''; elBtns.style.visibility = '';
     o.buttons.forEach(function (b, i) {
       var e = document.createElement('button'); e.innerHTML = b[0];
       if (i > 0 && !o.even) e.className = 'alt';
@@ -1779,7 +1800,15 @@
     if (flags.boots) items.push([false, 'Skip grit on cream hall carpet']);
     if (flags.lawn) items.push([false, 'Size 11 prints in his lawn']);
     if (flags.gnomes) items.push([false, 'Wee Gordon (gnome) knocked over']);
-    if (flags.skip) items.push([false, 'Staple left under the underlay']);
+    // Rushed it: something of yours went under the carpet. The review finds the same thing.
+    var LEFT_UNDER = [
+      ['Gripper cuttings left under the carpet', ' Also something under the carpet by the door bit me.'],
+      ['Blade left under the carpet', ' Also I found a blade under the carpet. With my foot.'],
+      ['Phone left under the carpet', ' Also there\'s a lump under my carpet that keeps buzzing. It says THE OFFICE.'],
+      ['Van keys left under the carpet', ' Also there\'s a lump by the window that jingles. Their van\'s still outside.']
+    ];
+    var leftUnder = LEFT_UNDER[Math.floor(Math.random() * LEFT_UNDER.length)];
+    if (flags.skip) items.push([false, leftUnder[0]]);
     if (flags.homer) items.push([true, 'Stanley booked ' + (jobIdx === 1 ? 'his' : 'her') + ' stairs (cash)']);
     if (D && !D.pie) items.push([false, 'Seagull nicked your pie']);
     var tp = mood >= 72 ? 5 : mood >= 52 ? 4 : mood >= 34 ? 3 : mood >= 18 ? 2 : 1;
@@ -1800,7 +1829,7 @@
     if (flags.lawn) gripes.push(' Also there are size 11 boot prints right across my lawn.');
     if (flags.gnomes) gripes.push(' Also Wee Gordon\'s face down in the border.');
     if (flags.pile) gripes.push(' Also they left my old underlay by the gate as "spares".');
-    if (flags.skip) gripes.push(' Also I\'ve just stood on a staple.');
+    if (flags.skip) gripes.push(leftUnder[1]);
     if (!gripes.length && acc < 0.85) gripes.push(' Edge by the skirting is a bit wavey too.');
     var gripe = gripes.length ? gripes[Math.floor(Math.random() * gripes.length)] : '';
     var REVIEWS = {
@@ -1820,7 +1849,7 @@
           'Took twice as long as the man in the shop said. Phoned the shop to ask why.',
           'The carpet\'s lovely. The van was across my drive for four hours. Phoned the shop.'],
       1: ['Too polite to say anything at the door, so I smiled, signed, and phoned the shop straight away asking for another fitter to come re-stretch the lot.',
-          'Said "that\'s grand" at the door and phoned the shop before the van was out the street. Want someone else out to re-stretch the whole thing.',
+          'Phoned the shop before the van was out the street. Want someone else out to re-stretch the whole thing.',
           'Lovely lads at the door. Then I took my shoes off. Phoned the shop. Phoned head office. Phoned my sister.',
           'Said it was perfect and gave them a fiver for a coffee. Phoned the shop from the window as they drove off.',
           'Told them it was lovely. It is not lovely. Phoned the shop, then my neighbour, then the shop again.']
@@ -1835,8 +1864,8 @@
     var sheet = '<ul class="so-list">' + items.map(function (r) {
       return '<li><span class="' + (r[0] ? 'ok' : 'no') + '">' + (r[0] ? '✓' : '✗') + '</span><span>' + r[1] + '</span></li>';
     }).join('') + '</ul>'
-      + '<div class="so-quote"><b>At the door:</b> ' + goodbye + '</div>'
-      + '<div class="so-sig"><span>Customer sign-off</span>' + sig + '</div>'
+      + '<div class="so-door" id="soDoor"><div class="so-quote"><b>At the door:</b> ' + goodbye + '</div>'
+      + '<div class="so-sig"><span>Customer sign-off</span>' + sig + '</div></div>'
       + '<div class="so-wait" id="soWait">Pulling out the street…</div>'
       + '<div class="so-tp wait" id="soTp"><div class="so-tp-head"><span>★ TrustPile</span><small>2 mins after van left</small></div>'
       + '<div class="so-tp-stars ' + tpCls + '">' + tpStars + '</div><p>' + review + '</p></div>';
@@ -1852,15 +1881,19 @@
         msg: sheet, sub: 'Next: ' + JOBS[jobIdx + 1].name.replace(/^Job \d: /, '') + '. Phone\'s already ringing.',
         buttons: [['Next job', function () { jobIdx++; startJob(); }]] });
     }
+    elBtns.style.visibility = 'hidden';
     setTimeout(function () {
+      elBtns.style.visibility = '';
       if (tok !== jobToken || state !== 'over') return;
-      var w = document.getElementById('soWait'), tpEl = document.getElementById('soTp');
+      var w = document.getElementById('soWait'), tpEl = document.getElementById('soTp'), dEl = document.getElementById('soDoor');
       if (w) w.remove();
-      if (tpEl) { tpEl.classList.remove('wait'); tpEl.classList.add('pop'); }
+      if (tpEl) { tpEl.classList.remove('wait'); tpEl.classList.add('slam'); }
+      if (dEl) setTimeout(function () { dEl.classList.add('dim'); }, 300);
+      setTimeout(function () { beep(65, 0.22, 'square', 0.16); }, 290);
       if (tp <= 2) { beep(880, 0.08, 'sine', 0.09); setTimeout(function () { beep(220, 0.22, 'sawtooth', 0.09); }, 95); bump(6); }
       else { beep(880, 0.08, 'sine', 0.08); setTimeout(function () { beep(1175, 0.12, 'sine', 0.08); }, 85); }
-      var cEl = document.querySelector('.card.sheet'); if (cEl) cEl.scrollTop = cEl.scrollHeight;
-    }, 1800);
+      var cEl = document.querySelector('.card.sheet'); if (cEl) { cEl.classList.add('thud'); cEl.scrollTop = cEl.scrollHeight; }
+    }, 2300);
   }
   function fail() {
     state = 'over'; meter.style.display = 'none'; ptr.on = false; beep(160, 0.5, 'sawtooth', 0.14);
