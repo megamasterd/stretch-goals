@@ -858,11 +858,15 @@
   function gardenGo() { setTimeout(startGarden, 700); }
   function afterHello() { if (flags.shug) shugBeat(shoes); else shoes(); }
   function shugBeat(next) {
+    // job 1: she's on the video call. Job 2: her man, with the racing on. Job 3: the paintbrush.
+    var aside = jobIdx === 0 ? [['cust', '<i>(to laptop)</i> Sorry, one second…'], ['cust', '<i>(whispering)</i> …How much?']]
+      : jobIdx === 1 ? [['cust', '<i>(turning the racing down)</i> …How much?']]
+      : [['cust', '<i>(pointing the brush at him)</i> …How much?']];
     var pitch = function () {
-      says([['shug', 'Here, hen. Ye wantin\' yer stairs done an\' aw?', 'Stanley'], ['shug', 'Cash, mind. The office disnae need to know.', 'Stanley'],
-            ['cust', '<i>(to laptop)</i> Sorry, one second…'], ['cust', '<i>(whispering)</i> …How much?'], ['sys', '<i>The office will never know.</i>'], shift(6)], function () { flags.homer = true; next(); });
+      says([['shug', 'Here, ' + (jobIdx === 1 ? 'pal' : 'hen') + '. Ye wantin\' yer stairs done an\' aw?', 'Stanley'], ['shug', 'Cash, mind. The office disnae need to know.', 'Stanley']]
+            .concat(aside, [['sys', '<i>The office will never know.</i>'], shift(6)]), function () { flags.homer = true; next(); });
     };
-    says([['sys', '<i>Stanley has followed you up the path. He\'s stretching. Loudly.</i>'], ['cust', '<i>(whispering)</i> And who\'s <i>he</i>?']], function () {
+    says([['sys', '<i>Stanley has followed you up the path. He\'s stretching. Loudly.</i>'], ['cust', (jobIdx === 0 ? '<i>(whispering)</i> ' : '') + 'And who\'s <i>he</i>?']], function () {
       ask([
         ['"He\'s my apprentice"', function () { says([['me', 'He\'s my apprentice.'], ['shug', 'Apprentice? I\'m fifty-three.', 'Stanley'], ['cust', 'Right.'], shift(-2)], pitch); }],
         ['"Never seen him before"', function () { says([['me', 'Never seen him before in my life.'], ['shug', 'Charming. I bought you a pie on Tuesday.', 'Stanley'], ['cust', 'Hmm.']], pitch); }]
@@ -870,27 +874,38 @@
     });
   }
 
-  // ---- ding dong: she's on a video call
-  var atDoor = false;
+  // ---- ding dong: a different house and a different customer on each job.
+  // Job 1: she's on a video call. Job 2: nobody comes to the door. Job 3: a wet paintbrush.
+  var atDoor = false, doorShut = false;
+  var HOUSES = [{ no: '12', door: '#8e2a2a' }, { no: '7', door: '#2f5d46' }, { no: '33', door: '#22344f' }];
   function drawDoorway(t) {
-    var i, j, cx = W * 0.5, top = H * 0.05, dw = W * 0.44, dh = H * 0.5, x0 = cx - dw / 2;
+    var i, j, cx = W * 0.5, top = H * 0.05, dw = W * 0.44, dh = H * 0.5, x0 = cx - dw / 2, hs = HOUSES[jobIdx] || HOUSES[0];
     ctx.fillStyle = '#9a9ea3'; ctx.fillRect(0, 0, W, H);
     ctx.strokeStyle = 'rgba(50,50,50,.25)'; ctx.lineWidth = 1;
     for (i = 0; i * 18 < H; i++) { ctx.beginPath(); ctx.moveTo(0, i * 18); ctx.lineTo(W, i * 18); ctx.stroke(); for (j = (i % 2) * 30; j < W; j += 60) { ctx.beginPath(); ctx.moveTo(j, i * 18); ctx.lineTo(j, i * 18 + 18); ctx.stroke(); } }
     ctx.fillStyle = '#efe9dc'; ctx.fillRect(x0 - 10, top - 10, dw + 20, dh + 10);
-    var hg = ctx.createLinearGradient(0, top, 0, top + dh); hg.addColorStop(0, '#e9d8b8'); hg.addColorStop(1, '#c8b08a');
-    ctx.fillStyle = hg; ctx.fillRect(x0, top, dw, dh);
-    ctx.fillStyle = '#b49870'; ctx.fillRect(x0, top + dh * 0.62, dw, dh * 0.38);
-    // hallway picture & doorframe shadow
-    ctx.fillStyle = '#6b4d32'; ctx.fillRect(x0 + 12, top + 28, 30, 38); ctx.fillStyle = '#9bb2c2'; ctx.fillRect(x0 + 15, top + 31, 24, 32);
-    ctx.fillStyle = 'rgba(0,0,0,.14)'; ctx.fillRect(x0, top, 8, dh); ctx.fillRect(x0, top, dw, 7);
-    // panelled red door swung open
-    ctx.fillStyle = '#8e2a2a'; ctx.beginPath(); ctx.moveTo(x0 + dw, top); ctx.lineTo(x0 + dw + dw * 0.28, top - 8); ctx.lineTo(x0 + dw + dw * 0.28, top + dh + 8); ctx.lineTo(x0 + dw, top + dh); ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = 'rgba(0,0,0,.22)'; ctx.lineWidth = 1.5; ctx.strokeRect(x0 + dw + 6, top + 16, dw * 0.16, dh * 0.32); ctx.strokeRect(x0 + dw + 6, top + dh * 0.56, dw * 0.16, dh * 0.3);
-    ctx.fillStyle = '#e8c25a'; circ(x0 + dw + dw * 0.22, top + dh * 0.52, 3.5); ctx.fillRect(x0 + dw + 8, top + dh * 0.52, 12, 3);
+    if (doorShut) drawShutDoor(x0, top, dw, dh, hs.door, t);
+    else {
+      var hg = ctx.createLinearGradient(0, top, 0, top + dh); hg.addColorStop(0, '#e9d8b8'); hg.addColorStop(1, '#c8b08a');
+      ctx.fillStyle = hg; ctx.fillRect(x0, top, dw, dh);
+      ctx.fillStyle = '#b49870'; ctx.fillRect(x0, top + dh * 0.62, dw, dh * 0.38);
+      // hallway picture & doorframe shadow
+      ctx.fillStyle = '#6b4d32'; ctx.fillRect(x0 + 12, top + 28, 30, 38); ctx.fillStyle = '#9bb2c2'; ctx.fillRect(x0 + 15, top + 31, 24, 32);
+      ctx.fillStyle = 'rgba(0,0,0,.14)'; ctx.fillRect(x0, top, 8, dh); ctx.fillRect(x0, top, dw, 7);
+      // panelled door swung open
+      ctx.fillStyle = hs.door; ctx.beginPath(); ctx.moveTo(x0 + dw, top); ctx.lineTo(x0 + dw + dw * 0.28, top - 8); ctx.lineTo(x0 + dw + dw * 0.28, top + dh + 8); ctx.lineTo(x0 + dw, top + dh); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = 'rgba(0,0,0,.22)'; ctx.lineWidth = 1.5; ctx.strokeRect(x0 + dw + 6, top + 16, dw * 0.16, dh * 0.32); ctx.strokeRect(x0 + dw + 6, top + dh * 0.56, dw * 0.16, dh * 0.3);
+      ctx.fillStyle = '#e8c25a'; circ(x0 + dw + dw * 0.22, top + dh * 0.52, 3.5); ctx.fillRect(x0 + dw + 8, top + dh * 0.52, 12, 3);
+    }
     ctx.fillStyle = '#2a221c'; rr(x0 - 40, top + 28, 24, 22, 4); ctx.fill();
-    ctx.fillStyle = '#efe9dc'; ctx.font = '800 13px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('12', x0 - 28, top + 39);
+    ctx.fillStyle = '#efe9dc'; ctx.font = '800 13px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(hs.no, x0 - 28, top + 39);
     var hy = top + dh * 0.27, m = mood >= 55 ? 1 : -1;
+    if (doorShut) return;
+    if (jobIdx !== 0) { // job 2: an empty hall, he never came to the door. Job 3: the paintbrush.
+      ctx.fillStyle = '#6b5a45'; ctx.fillRect(x0 + 10, top + dh - 4, dw - 20, 10);
+      if (jobIdx === 2) drawPaintLady(cx, hy, top, dh, m, t);
+      return;
+    }
     // bottom half: cosy pink tartan/polka-dot pyjama trousers (proper joined hips + drawstring)
     var waist = hy + 90, legH = dh * 0.36;
     ctx.fillStyle = '#e58aa8';
@@ -946,8 +961,70 @@
     ctx.fillStyle = '#26344a'; rr(lx - 10, ly + 6, 30, 12, 6); ctx.fill();
     ctx.fillStyle = '#6b5a45'; ctx.fillRect(x0 + 10, top + dh - 4, dw - 20, 10);
   }
+  // job 2: the door stays shut. The racing's on, loud: the telly flickers through the letterbox.
+  function drawShutDoor(x0, top, dw, dh, col, t) {
+    ctx.fillStyle = col; ctx.fillRect(x0, top, dw, dh);
+    ctx.fillStyle = 'rgba(0,0,0,.12)'; ctx.fillRect(x0, top, 6, dh);
+    ctx.strokeStyle = 'rgba(0,0,0,.25)'; ctx.lineWidth = 2;
+    var pw = dw * 0.34, ph = dh * 0.3;
+    ctx.strokeRect(x0 + dw * 0.1, top + dh * 0.07, pw, ph); ctx.strokeRect(x0 + dw * 0.56, top + dh * 0.07, pw, ph);
+    ctx.strokeRect(x0 + dw * 0.1, top + dh * 0.6, pw, ph); ctx.strokeRect(x0 + dw * 0.56, top + dh * 0.6, pw, ph);
+    var lbw = dw * 0.36, lbx = x0 + (dw - lbw) / 2, lby = top + dh * 0.46;
+    ctx.fillStyle = '#d8b25a'; rr(lbx, lby, lbw, 12, 3); ctx.fill();
+    var fl = calm ? 0.5 : 0.5 + 0.5 * Math.sin(t * 0.009) * Math.sin(t * 0.0037);
+    ctx.fillStyle = 'rgb(' + Math.round(40 + 70 * fl) + ',' + Math.round(70 + 90 * fl) + ',' + Math.round(120 + 110 * fl) + ')'; ctx.fillRect(lbx + 4, lby + 4, lbw - 8, 4);
+    ctx.fillStyle = '#d8b25a'; circ(x0 + dw * 0.86, top + dh * 0.53, 4.5);
+    ctx.fillStyle = '#6b5a45'; ctx.fillRect(x0 + 10, top + dh - 4, dw - 20, 10);
+  }
+  // job 3: she answers mid-gloss, brush still dripping
+  function drawPaintLady(cx, hy, top, dh, m, t) {
+    var waist = hy + 90, legH = dh * 0.36, floorY = top + dh - 2;
+    var shirt = '#a9c3d9', skin = '#f1c9a5', paint = '#fbf8f0', hair = '#c9a063';
+    ctx.save(); ctx.lineCap = 'round';
+    // old jeans, gloss on the knees
+    ctx.fillStyle = '#4b5d78';
+    rr(cx - 27, waist, 54, 28, 8); ctx.fill();
+    rr(cx - 27, waist + 16, 25, legH - 14, 7); ctx.fill();
+    rr(cx + 2, waist + 16, 25, legH - 14, 7); ctx.fill();
+    ctx.fillStyle = paint; circ(cx - 16, waist + legH * 0.55, 3); circ(cx + 14, waist + legH * 0.7, 2.2); circ(cx - 9, waist + legH * 0.82, 1.8);
+    // a big old shirt, flecked
+    ctx.fillStyle = shirt; rr(cx - 34, hy + 24, 68, 78, 14); ctx.fill();
+    ctx.fillStyle = '#8fabc4'; ctx.beginPath(); ctx.moveTo(cx - 14, hy + 22); ctx.lineTo(cx, hy + 36); ctx.lineTo(cx + 14, hy + 22); ctx.lineTo(cx + 5, hy + 22); ctx.lineTo(cx, hy + 28); ctx.lineTo(cx - 5, hy + 22); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = 'rgba(40,60,90,.3)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(cx, hy + 36); ctx.lineTo(cx, hy + 100); ctx.stroke();
+    ctx.fillStyle = paint; circ(cx - 20, hy + 50, 2.5); circ(cx + 8, hy + 70, 3); circ(cx - 6, hy + 88, 2); circ(cx + 22, hy + 44, 2);
+    // left arm down, sleeve rolled
+    ctx.fillStyle = shirt; rr(cx - 45, hy + 30, 14, 42, 6); ctx.fill();
+    ctx.fillStyle = skin; rr(cx - 44, hy + 68, 12, 20, 5); ctx.fill();
+    // right arm out, holding the brush
+    var bx = cx + 52, by = hy + 52;
+    ctx.strokeStyle = shirt; ctx.lineWidth = 13; ctx.beginPath(); ctx.moveTo(cx + 28, hy + 34); ctx.lineTo(cx + 40, hy + 46); ctx.stroke();
+    ctx.strokeStyle = skin; ctx.lineWidth = 10; ctx.beginPath(); ctx.moveTo(cx + 41, hy + 47); ctx.lineTo(bx - 2, by - 8); ctx.stroke();
+    ctx.fillStyle = '#9a6a3a'; rr(bx - 3, by - 32, 6, 28, 3); ctx.fill();
+    ctx.fillStyle = skin; circ(bx, by - 9, 6.5);
+    ctx.fillStyle = '#b9bec5'; rr(bx - 7, by - 3, 14, 8, 2); ctx.fill();
+    ctx.fillStyle = '#e7e1d3'; ctx.beginPath(); ctx.moveTo(bx - 7, by + 5); ctx.lineTo(bx + 7, by + 5); ctx.lineTo(bx + 5, by + 19); ctx.lineTo(bx - 5, by + 19); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = paint; ctx.beginPath(); ctx.moveTo(bx - 6, by + 11); ctx.lineTo(bx + 6, by + 11); ctx.lineTo(bx + 5, by + 20); ctx.quadraticCurveTo(bx, by + 24, bx - 5, by + 20); ctx.closePath(); ctx.fill();
+    // a drip swells on the tip, lets go, lands on the mat
+    var ph = calm ? 0.3 : (t * 0.0007) % 1, tipY = by + 22;
+    if (ph < 0.55) circ(bx, tipY + ph * 5, 1.5 + ph * 2.6);
+    else { var f = (ph - 0.55) / 0.45; circ(bx, tipY + 3 + f * f * (floorY - tipY - 3), 2.6); }
+    ctx.beginPath(); ctx.ellipse(bx, floorY + 2, 7, 2.5, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(bx - 15, floorY + 4, 3.5, 1.5, 0, 0, Math.PI * 2); ctx.fill();
+    // neck, hair up in a bun, a red hairband, gloss on her cheek
+    ctx.fillStyle = '#e6b892'; ctx.fillRect(cx - 6, hy + 16, 12, 10);
+    ctx.fillStyle = hair; rr(cx - 25, hy - 10, 50, 24, 12); ctx.fill();
+    ctx.fillStyle = skin; circ(cx, hy, 22);
+    ctx.fillStyle = hair; ctx.beginPath(); ctx.arc(cx, hy - 6, 23, Math.PI, 0); ctx.fill(); circ(cx, hy - 31, 10);
+    ctx.strokeStyle = '#c4473f'; ctx.lineWidth = 6; ctx.lineCap = 'butt'; ctx.beginPath(); ctx.arc(cx, hy - 5, 23, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke();
+    ctx.fillStyle = paint; ctx.beginPath(); ctx.ellipse(cx - 12, hy + 9, 3.5, 2, -0.4, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#111'; circ(cx - 9, hy - 2, 2.5); circ(cx + 9, hy - 2, 2.5);
+    ctx.strokeStyle = '#333'; ctx.lineWidth = 2; ctx.beginPath();
+    ctx.moveTo(cx - 15, hy - 10 - (m < 0 ? 0 : 2)); ctx.lineTo(cx - 5, hy - 8 + (m < 0 ? 2 : 0)); ctx.moveTo(cx + 15, hy - 10 - (m < 0 ? 0 : 2)); ctx.lineTo(cx + 5, hy - 8 + (m < 0 ? 2 : 0)); ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx + 2, hy + (m > 0 ? 6 : 16), 7, m > 0 ? 0.3 : Math.PI + 0.4, m > 0 ? Math.PI - 0.3 : -0.4); ctx.stroke();
+    ctx.restore();
+  }
   function frontDoor() {
-    state = 'door'; atDoor = 'door'; elHud.style.display = 'none';
+    state = 'door'; atDoor = 'door'; elHud.style.display = 'none'; doorShut = jobIdx === 1;
     if (jobIdx > 0) { jobDoor(); return; }
     chatOpen('🏠 The customer <small>· on a video call</small>');
     setTimeout(function () { if (state === 'door' && jobIdx === 0) playVoice('morning'); }, 1500);
@@ -974,19 +1051,35 @@
     if (flags.lawn) intro.push(['cust', 'Did you just walk across the lawn?'], shift(-6));
     if (flags.gnomes) intro.push(['cust', 'And mind Wee Gordon!'], shift(-3 * flags.gnomes));
     if (jobIdx === 1) {
-      chatOpen('🏠 Ferryhill <small>· her man\'s "helping"</small>');
-      says(intro.concat([['sys', '<i>Her husband is waiting in the lounge with a spirit level. He\'s already nailed down gripper — facing the wrong way.</i>'],
-        ['cust', 'Saved you a job, lad! I used to fit carpets myself back in 1983.']]), function () {
+      // nobody comes to the door. Somebody's in. He's just not getting up.
+      chatOpen('🏠 Ferryhill <small>· nobody in</small>');
+      var goIn = function () {
+        says([['cust', 'IT\'S OPEN!', 'From the lounge'], ['sys', '<i>It was open the whole time.</i>']], function () {
+          doorShut = false;
+          elChatWho.innerHTML = '🏠 Ferryhill <small>· her man\'s "helping"</small>';
+          says([['sys', '<i>She\'s at her sister\'s. Her man is in the lounge with a spirit level. He\'s already nailed down gripper — facing the wrong way.</i>']].concat(intro, [
+            ['cust', 'Saved you a job, lad! I used to fit carpets myself back in 1983.']]), function () {
+            ask([
+              ['Smile and quietly turn it round', function () { says([['me', 'Cheers! Looks great.'], ['sys', '<i>You quietly rip it up and redo it while he goes for tea.</i>'], shift(10, ' · −3s')], function () { penalty += 3; next(); }); }],
+              ['"Your pins are facing the wrong way"', function () { says([['me', 'The pins are pointing into the wall.'], ['cust', 'Are they? No they\'re not.'], ['sys', '<i>They definitely are.</i>'], shift(-8)], next); }],
+              ['Hand him the knee kicker', function () { says([['me', 'Fancy kicking the first corner?'], ['sys', '<i>He tries one kick. His knee goes. He goes back to the telly.</i>'], shift(4, ' · −1s')], function () { penalty += 1; next(); }); }]
+            ], ['Well, lad?'], 'cust');
+          });
+        });
+      };
+      says([['sys', '<i>Ding dong.</i>'], ['sys', '<i>Nothing.</i>']], function () {
         ask([
-          ['Smile and quietly turn it round', function () { says([['me', 'Cheers! Looks great.'], ['sys', '<i>You quietly rip it up and redo it while he goes for tea.</i>'], shift(10, ' · −3s')], function () { penalty += 3; next(); }); }],
-          ['"Your pins are facing the wrong way"', function () { says([['me', 'The pins are pointing into the wall.'], ['cust', 'Are they? No they\'re not.'], ['sys', '<i>They definitely are.</i>'], shift(-8)], next); }],
-          ['Hand him the knee kicker', function () { says([['me', 'Fancy kicking the first corner?'], ['sys', '<i>He tries one kick. His knee goes. He goes back to the telly.</i>'], shift(4, ' · −1s')], function () { penalty += 1; next(); }); }]
-        ], ['Well, lad?'], 'cust');
+          ['Ring again', function () { says([['sys', '<i>Ding dong. Ding dong. Ding dong.</i>'], ['sys', '<i>A curtain twitches. Next door\'s.</i>'], shift(-1, ' · −1s')], function () { penalty += 1; goIn(); }); }],
+          ['Shout through the letterbox', function () { says([['me', '<i>(through the letterbox)</i> CARPETS!'], ['sys', '<i>Through the letterbox: the racing. Very loud.</i>'], shift(2)], goIn); }],
+          ['Phone the office', function () { says([['sys', '<i>📞 Ring ring…</i>'], ['them', 'She\'s definitely in. She said she\'d be in.', 'The office'], ['them', 'Is she not in?', 'The office'], ['sys', '<i>She is not in.</i>'], shift(-2, ' · −3s')], function () { penalty += 3; goIn(); }); }]
+        ], null);
       });
     } else {
       chatOpen('🏠 Bieldside <small>· dinner at 5pm</small>');
-      says(intro.concat([['sys', '<i>Roast in the oven. Table set for twenty. It\'s already ' + clockStr() + '.</i>'],
-        ['cust', 'Thank goodness! Twenty guests at five — and could you be <b>really quiet</b>? The bairn\'s napping upstairs.']]), function () {
+      says([['sys', '<i>The door opens. Paintbrush in hand. Still wet. Dripping on the mat.</i>']].concat(intro, [
+        ['cust', 'Mind the skirtings, I\'ve just glossed them!'],
+        ['sys', '<i>Roast in the oven. Table set for twenty. It\'s already ' + clockStr() + '.</i>'],
+        ['cust', 'Thank goodness you\'re here! Twenty guests at five — and could you be <b>really quiet</b>? The bairn\'s napping upstairs.']]), function () {
         ask([
           ['Tiptoe and tap gently', function () { says([['me', 'Quiet as a mouse.'], ['sys', '<i>*tap… tap…* (You still wake the bairn.)</i>'], shift(10, ' · −2s')], function () { penalty += 2; next(); }); }],
           ['"A knee kicker isn\'t exactly silent"', function () { says([['me', 'A knee kicker\'s not really a whisper tool.'], ['cust', 'Just do your best. And be out by quarter to five!'], shift(-4)], next); }],
@@ -1617,7 +1710,7 @@
     if (flags.lawn) items.push([false, 'Size 11 prints in his lawn']);
     if (flags.gnomes) items.push([false, 'Wee Gordon (gnome) knocked over']);
     if (flags.skip) items.push([false, 'Staple left under the underlay']);
-    if (flags.homer) items.push([true, 'Stanley booked her stairs (cash)']);
+    if (flags.homer) items.push([true, 'Stanley booked ' + (jobIdx === 1 ? 'his' : 'her') + ' stairs (cash)']);
     if (D && !D.pie) items.push([false, 'Seagull nicked your pie']);
     var tp = mood >= 72 ? 5 : mood >= 52 ? 4 : mood >= 34 ? 3 : mood >= 18 ? 2 : 1;
     var tpCls = tp >= 4 ? 'tp-g' : tp === 3 ? 'tp-m' : 'tp-b';
