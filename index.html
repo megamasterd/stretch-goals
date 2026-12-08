@@ -282,6 +282,7 @@
 
   var W = 0, H = 0, DPR = 1, cs = 40, ox = 0, oy = 0, VX = 100, GY = 400;
   var jobIdx = 0, lap = 0, totalStars = 0, job, cells, rows, cols, doors, stage = 0, state = 'menu';
+  var usedReviews = []; // TrustPile reviews already shown this shift
   var timeLeft = 0, timeTotal = 0, toastT = 0, mistakeCd = 0, shake = 0, last = 0, tickCd = 0;
   var ptr = { on: false, id: null, x: 0, y: 0, sx: 0, sy: 0, t0: 0, used: false, lastKey: '' };
   var mPos = 0, mDir = 1, mSpeed = 1, zA = 0.4, zB = 0.6, doorIdx = 0;
@@ -1721,9 +1722,9 @@
       : tp === 3
         ? '“Oh, thanks so much, looks great! Bye now!”'
         : '“Brilliant, thank you so much! Really appreciate it! Drive safe!”';
-    // Three reviews for each star level, and the gripe taken in turn from what went wrong,
-    // so no two jobs in a shift read the same.
-    var pick = jobIdx + lap;
+    // Five reviews for each star level, picked at random and never the same one twice in a shift;
+    // the "Also..." gripe picked at random from what went wrong on this job.
+    if (jobIdx === 0) usedReviews = [];
     var gripes = [];
     if (flags.bin) gripes.push(' Also my wheelie bin won\'t shut.');
     if (flags.boots) gripes.push(' Also there\'s skip grit on my cream hall carpet.');
@@ -1732,23 +1733,35 @@
     if (flags.pile) gripes.push(' Also they left my old underlay by the gate as "spares".');
     if (flags.skip) gripes.push(' Also I\'ve just stood on a staple.');
     if (!gripes.length && acc < 0.85) gripes.push(' Edge by the skirting is a bit wavey too.');
-    var gripe = gripes.length ? gripes[pick % gripes.length] : '';
+    var gripe = gripes.length ? gripes[Math.floor(Math.random() * gripes.length)] : '';
     var REVIEWS = {
       5: ['Couldn\'t fault them. Even moved the piano. (Still phoned the shop to check a tiny bit by the door though.)',
           'Lovely lads. Tidy job, and they hoovered up after themselves. Phoned the shop anyway, just to say it looks a shade darker than the sample.',
-          'Five stars. Told the whole street. (Phoned the shop to ask about a wee bump by the window that only I can see.)'],
+          'Five stars. Told the whole street. (Phoned the shop to ask about a wee bump by the window that only I can see.)',
+          'Absolute gents. Took their boots off without being asked. Phoned the shop to ask if they can come back and do my stairs. And my sister\'s.',
+          'Carpet looks unreal. The dog won\'t walk on it. Phoned the shop to ask if that\'s normal.'],
       4: ['Smiled and waved them off, very polite lads. Phoned the shop just to see if someone can pop back and re-stretch one corner.',
           'Very good. Would\'ve been five stars but they were late. Phoned the shop to ask if the seam is meant to be there. (There\'s no seam. Just checking.)',
-          'Nice boys, lovely carpet. Phoned the shop about a ripple by the window. Might be the light. Still phoned.'],
+          'Nice boys, lovely carpet. Phoned the shop about a ripple by the window. Might be the light. Still phoned.',
+          'Took a star off because the door bar\'s silver and I wanted gold. I did say silver. Phoned the shop anyway.',
+          'Lovely job, tidy lads. Four stars because my husband says he could\'ve done it cheaper. He couldn\'t.'],
       3: ['Said it looked lovely to their face, then phoned the shop asking for another fitter to come re-stretch it.',
           'Looks fine from the sofa. Less fine from down on my knees. Phoned the shop.',
-          'Gave them tea and a biscuit. They gave me a ripple by the door. Phoned the shop to ask who\'s coming back.'],
+          'Gave them tea and a biscuit. They gave me a ripple by the door. Phoned the shop to ask who\'s coming back.',
+          'Took twice as long as the man in the shop said. Phoned the shop to ask why.',
+          'The carpet\'s lovely. The van was across my drive for four hours. Phoned the shop.'],
       1: ['Too polite to say anything at the door, so I smiled, signed, and phoned the shop straight away asking for another fitter to come re-stretch the lot.',
           'Said "that\'s grand" at the door and phoned the shop before the van was out the street. Want someone else out to re-stretch the whole thing.',
-          'Lovely lads at the door. Then I took my shoes off. Phoned the shop. Phoned head office. Phoned my sister.']
+          'Lovely lads at the door. Then I took my shoes off. Phoned the shop. Phoned head office. Phoned my sister.',
+          'Said it was perfect and gave them a fiver for a coffee. Phoned the shop from the window as they drove off.',
+          'Told them it was lovely. It is not lovely. Phoned the shop, then my neighbour, then the shop again.']
     };
     var revSet = REVIEWS[tp >= 3 ? tp : 1];
-    var review = revSet[pick % revSet.length] + (tp <= 3 ? gripe : '');
+    var fresh = revSet.filter(function (r) { return usedReviews.indexOf(r) < 0; });
+    if (!fresh.length) fresh = revSet;
+    var revPick = fresh[Math.floor(Math.random() * fresh.length)];
+    usedReviews.push(revPick);
+    var review = revPick + (tp <= 3 ? gripe : '');
     var sig = '<svg viewBox="0 0 150 38"><path d="M8 28 C16 6,28 6,24 26 C22 34,36 16,46 18 C52 20,44 30,56 26 C66 22,74 10,82 24 C88 32,98 14,110 22 C118 26,128 18,140 22" fill="none" stroke="#1b3a6b" stroke-width="2.2" stroke-linecap="round"/></svg>';
     var sheet = '<ul class="so-list">' + items.map(function (r) {
       return '<li><span class="' + (r[0] ? 'ok' : 'no') + '">' + (r[0] ? '✓' : '✗') + '</span><span>' + r[1] + '</span></li>';
