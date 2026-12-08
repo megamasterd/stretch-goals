@@ -312,6 +312,7 @@
   function tickTune() {
     if (!actx || !musicGain || sndMode !== 0) return;
     var stepDur = 0.165;
+    if (tuneNext < actx.currentTime) tuneNext = actx.currentTime + 0.03; // skip missed beats, never play them in a burst
     while (tuneNext < actx.currentTime + 0.14) {
       var i = tuneStep % MEL.length, m = MEL[i], b = BAS[i];
       if (m) tuneNote(m, tuneNext, stepDur * 0.85, 'triangle', 0.11, 2400);
@@ -327,7 +328,7 @@
   }
   function syncMusic() {
     if (!sndUnlocked || !actx) return;
-    var want = sndMode === 0 && state !== 'menu' && state !== 'call';
+    var want = sndMode === 0 && state !== 'menu' && state !== 'call' && !document.hidden;
     if (want) {
       if (!musicGain) { musicGain = actx.createGain(); musicGain.gain.value = 0.55; musicGain.connect(actx.destination); }
       if (!tuneTimer) { tuneNext = actx.currentTime + 0.04; tuneTimer = setInterval(tickTune, 40); }
@@ -336,8 +337,7 @@
   function playVoice() {}
   // ---- cartoon scrambled voice: Charlie Brown trombone, stage-whispers, Stanley rumble
   function mumble(kind, text) {
-    if (sndMode === 2 || !actx) return;
-    if (actx.state === 'suspended') actx.resume();
+    if (sndMode === 2 || !wake()) return;
     var raw = (text || ''), plain = raw.replace(/<[^>]+>/g, '').trim();
     if (!plain || /^\*.*\*$/.test(plain)) return;
     var whisper = /whisper|quietly|hissing/i.test(raw);
@@ -410,12 +410,22 @@
     sndUnlocked = true;
     if (sndMode === 2) return;
     if (!actx) { try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (err) { actx = null; } }
-    if (actx && actx.state === 'suspended') actx.resume();
-    syncMusic();
+    wake(); syncMusic();
   }
+  // Sound only ever plays while the game is on screen: false (and nothing wakes) while it is minimised or in a background tab.
+  function wake() {
+    if (!actx || document.hidden) return false;
+    if (actx.state !== 'running') { try { var p = actx.resume(); if (p && p.catch) p.catch(function () {}); } catch (e) {} }
+    return true;
+  }
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) {
+      stopMusic();
+      if (actx && actx.state === 'running') { try { var p = actx.suspend(); if (p && p.catch) p.catch(function () {}); } catch (e) {} }
+    } else if (sndUnlocked && sndMode < 2) { wake(); syncMusic(); }
+  });
   function beep(f, d, type, vol) {
-    if (sndMode === 2 || !actx) return;
-    if (actx.state === 'suspended') actx.resume();
+    if (sndMode === 2 || !wake()) return;
     try {
       var o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime;
       o.type = type || 'triangle'; o.frequency.value = f;
@@ -544,6 +554,11 @@
       setTimeout(function () { fill.style.transition = 'width ' + timer.secs + 's linear'; fill.style.width = '0%'; }, 30);
       var tk = setInterval(function () {
         if (tok !== chatTok || !elChips.contains(bar)) { clearInterval(tk); return; }
+        if (document.hidden) { // minimised: the countdown holds where it is
+          if (!bar.held) { bar.held = true; fill.style.transition = 'none'; fill.style.width = (left / timer.secs * 100) + '%'; }
+          return;
+        }
+        if (bar.held) { bar.held = false; void fill.offsetWidth; fill.style.transition = 'width ' + left + 's linear'; fill.style.width = '0%'; return; }
         left--; beep(left <= 1 ? 1200 : 900, 0.04, 'square', 0.04);
         if (left <= 0) { clearInterval(tk); clearNag(); elChips.innerHTML = ''; timer.fn(); }
       }, 1000);
@@ -659,8 +674,7 @@
     elCsReplies.className = '';
   });
   function phoneBuzz(dur) {
-    if (sndMode === 2 || !actx) return;
-    if (actx.state === 'suspended') actx.resume();
+    if (sndMode === 2 || !wake()) return;
     try {
       var t = actx.currentTime, o = actx.createOscillator(), o2 = actx.createOscillator(), lfo = actx.createOscillator();
       var lg = actx.createGain(), f = actx.createBiquadFilter(), g = actx.createGain();
@@ -1224,7 +1238,8 @@
     if (mv > 15) {
       g.lpx = g.x; g.lpy = g.y;
       if (!onPath(g.x, g.y)) {
-        g.prints.push({ x: g.x, y: g.y, a: g.face, l: g.prints.length % 2 }); g.lawn++; beep(200, 0.05, 'sine', 0.05);
+        g.prints.push({ x: g.x, y: g.y, a: g.face, l: g.lawn % 2 }); g.lawn++; beep(200, 0.05, 'sine', 0.05);
+        if (g.prints.length > 400) g.prints.shift(); // a long wander keeps only the newest prints
         if (g.lawn === 4 && !flags.lawn) { flags.lawn = true; mood -= 15; g.man = { x: -20, y: H * 0.62 }; toast('OI! MY LAWN!', true); playVoice('lawn'); bump(6); beep(300, 0.3, 'sawtooth', 0.1); }
       } else tick(330);
     }
