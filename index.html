@@ -1081,7 +1081,7 @@
         ['sys', '<i>Roast in the oven. Table set for twenty. It\'s already ' + clockStr() + '.</i>'],
         ['cust', 'Thank goodness you\'re here! Twenty guests at five — and could you be <b>really quiet</b>? The bairn\'s napping upstairs.']]), function () {
         ask([
-          ['Tiptoe and tap gently', function () { says([['me', 'Quiet as a mouse.'], ['sys', '<i>*tap… tap…* (You still wake the bairn.)</i>'], shift(10, ' · −2s')], function () { penalty += 2; next(); }); }],
+          ['"I\'ll nail it. Quietly."', function () { says([['me', 'I\'ll nail it. Quietly.'], ['sys', '<i>Gripper hammer, gently. *tap… tap… tap…* (You still wake the bairn.)</i>'], shift(10, ' · −2s')], function () { penalty += 2; next(); }); }],
           ['"A knee kicker isn\'t exactly silent"', function () { says([['me', 'A knee kicker\'s not really a whisper tool.'], ['cust', 'Just do your best. And be out by quarter to five!'], shift(-4)], next); }],
           ['"I\'ll be done in ten minutes"', function () { says([['me', 'Ten minutes, easy.'], ['sys', '<i>Famous last words.</i>'], shift(4)], next); }]
         ], ['The guests arrive at five!'], 'cust');
