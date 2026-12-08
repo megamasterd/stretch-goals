@@ -952,7 +952,7 @@
       : [['cust', '<i>(pointing the brush at him)</i> …How much?']];
     var pitch = function () {
       says([['shug', 'Here, ' + (jobIdx === 1 ? 'pal' : 'hen') + '. Ye wantin\' yer stairs done an\' aw?', 'Stanley'], ['shug', 'Cash, mind. The office disnae need to know.', 'Stanley']]
-            .concat(aside, [['sys', '<i>The office will never know.</i>'], shift(6)]), function () { flags.homer = true; next(); });
+            .concat(aside, [['sys', '<i>The office will never know.</i>']]), function () { flags.homer = true; next(); });
     };
     says([['sys', '<i>Stanley has followed you up the path. He\'s stretching. Loudly.</i>'], ['cust', (jobIdx === 0 ? '<i>(whispering)</i> ' : '') + 'And who\'s <i>he</i>?']], function () {
       ask([
@@ -1809,7 +1809,7 @@
     ];
     var leftUnder = LEFT_UNDER[Math.floor(Math.random() * LEFT_UNDER.length)];
     if (flags.skip) items.push([false, leftUnder[0]]);
-    if (flags.homer) items.push([true, 'Stanley booked ' + (jobIdx === 1 ? 'his' : 'her') + ' stairs (cash)']);
+    if (flags.homer) items.push([false, 'The office knows about Stanley\'s homer']); // the homer is never rewarded
     if (D && !D.pie) items.push([false, 'Seagull nicked your pie']);
     var tp = mood >= 72 ? 5 : mood >= 52 ? 4 : mood >= 34 ? 3 : mood >= 18 ? 2 : 1;
     var tpCls = tp >= 4 ? 'tp-g' : tp === 3 ? 'tp-m' : 'tp-b';
