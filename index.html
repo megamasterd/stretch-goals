@@ -1057,7 +1057,7 @@
         says([['cust', 'IT\'S OPEN!', 'From the lounge'], ['sys', '<i>It was open the whole time.</i>']], function () {
           doorShut = false;
           elChatWho.innerHTML = '🏠 Ferryhill <small>· her man\'s "helping"</small>';
-          says([['sys', '<i>She\'s at her sister\'s. Her man is in the lounge with a spirit level. He\'s already nailed down gripper — facing the wrong way.</i>']].concat(intro, [
+          says([['sys', '<i>She\'s at her sister\'s. Her man\'s an engineer. He\'s already fitted the gripper. The wrong way round.</i>']].concat(intro, [
             ['cust', 'Saved you a job, lad! I used to fit carpets myself back in 1983.']]), function () {
             ask([
               ['Smile and quietly turn it round', function () { says([['me', 'Cheers! Looks great.'], ['sys', '<i>You quietly rip it up and redo it while he goes for tea.</i>'], shift(10, ' · −3s')], function () { penalty += 3; next(); }); }],
