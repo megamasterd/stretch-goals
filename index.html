@@ -29,7 +29,7 @@
   #time { font-size: 30px; font-weight: 800; font-variant-numeric: tabular-nums; text-shadow: 0 1px 4px #000; }
   #time.low { color: #ff7a66; }
   #stages { display: flex; gap: 3px; margin-top: 8px; }
-  #stages span { flex: 1; text-align: center; font-size: 9px; font-weight: 800; padding: 6px 0; border-radius: 8px;
+  #stages span { flex: 1; text-align: center; font-size: 10px; font-weight: 800; padding: 6px 0; border-radius: 8px;
     background: #2a211b; color: #8d7c6b; letter-spacing: .01em; }
   #stages span.on { background: #e9b765; color: #2a1a0c; }
   #stages span.done { background: #3f5a3c; color: #cfe6c6; }
@@ -78,23 +78,23 @@
   .card.sheet #stars { font-size: 30px; margin: 2px 0 6px; color: #d98f1a; }
   .card.sheet #stars i { color: #d3c7b4; }
   .card.sheet .m { opacity: 1; font-size: 13px; text-align: left; }
-  .card.sheet #sub { color: #5b4a3a; opacity: .85; font-size: 12px; margin-top: 6px; }
+  .card.sheet #sub { color: #5b4a3a; opacity: .85; font-size: 13px; margin-top: 6px; }
   .so-list { list-style: none; border-top: 1px dashed #b9a98e; border-bottom: 1px dashed #b9a98e; padding: 7px 0; margin: 6px 0; }
-  .so-list li { display: flex; gap: 7px; padding: 2.5px 0; font-size: 13px; line-height: 1.3; }
+  .so-list li { display: flex; gap: 7px; padding: 2.5px 0; font-size: 14.5px; line-height: 1.3; }
   .so-list .ok { color: #2e7d32; font-weight: 900; }
   .so-list .no { color: #c0392b; font-weight: 900; }
-  .so-quote { font-style: italic; font-size: 13.5px; line-height: 1.35; background: rgba(130,100,60,.1); border-left: 3px solid #9a6c3a; padding: 6px 8px; margin: 8px 0; }
+  .so-quote { font-style: italic; font-size: 14.5px; line-height: 1.35; background: rgba(130,100,60,.1); border-left: 3px solid #9a6c3a; padding: 6px 8px; margin: 8px 0; }
   .so-sig { position: relative; border-bottom: 1px solid #4a3c2f; height: 42px; margin: 8px 0 4px; display: flex; align-items: flex-end; justify-content: space-between; }
   .so-sig span { font-size: 10px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: #6e5c4a; padding-bottom: 2px; }
   .so-sig svg { position: absolute; right: 6px; bottom: 2px; width: 150px; height: 38px; }
   .so-sig svg path { stroke-dasharray: 280; stroke-dashoffset: 280; animation: signDraw .65s ease-out .15s forwards; }
   @keyframes signDraw { to { stroke-dashoffset: 0; } }
-  .so-wait { margin-top: 10px; text-align: center; font-size: 12px; color: #7a6c5d; font-style: italic; padding: 6px 0; }
+  .so-wait { margin-top: 10px; text-align: center; font-size: 13px; color: #7a6c5d; font-style: italic; padding: 6px 0; }
   .so-tp { margin-top: 10px; background: #fff; border: 1px solid #d7cfc2; border-radius: 8px; padding: 9px 10px; text-align: left; }
   .so-tp.wait { display: none; }
   .so-tp.pop { animation: tpIn .36s cubic-bezier(.22,1.25,.36,1) both; }
   @keyframes tpIn { from { opacity: 0; transform: translateY(10px) scale(.96); } to { opacity: 1; transform: none; } }
-  .so-tp-head { display: flex; justify-content: space-between; align-items: center; font-size: 11px; font-weight: 800; color: #241c15; margin-bottom: 5px; }
+  .so-tp-head { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; font-weight: 800; color: #241c15; margin-bottom: 5px; }
   .so-tp-head small { font-weight: 600; color: #7a6c5d; }
   .so-tp-stars { display: flex; gap: 3px; margin-bottom: 5px; }
   .so-tp-stars i { font-style: normal; width: 18px; height: 18px; line-height: 18px; text-align: center; font-size: 12px; color: #fff; border-radius: 2px; background: #dcdce6; }
@@ -128,7 +128,7 @@
   #log { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding: 8px 2px; scrollbar-width: none; }
   #log::-webkit-scrollbar { display: none; }
   #log::before { content: ''; flex: 1; }
-  .b { position: relative; max-width: 84%; padding: 8px 12px; border-radius: 16px; font-size: 15px; line-height: 1.35; animation: pop .18s ease-out; }
+  .b { position: relative; max-width: 84%; padding: 8px 12px; border-radius: 16px; font-size: 16px; line-height: 1.35; animation: pop .18s ease-out; }
   .b.them { align-self: flex-start; background: #3a4048; border-bottom-left-radius: 4px; }
   .b.cust { align-self: flex-start; background: #5b3b4c; border-bottom-left-radius: 4px; }
   .b.shug { align-self: flex-start; background: #6b5a1e; border-bottom-left-radius: 4px; }
@@ -147,7 +147,8 @@
   .card h1 small { display: block; font-size: 14px; font-weight: 700; color: #ffd48a; margin-top: 4px; }
   #excuse { display: block; min-height: 2.6em; color: #ffd48a; opacity: 1; }
   #note { position: absolute; top: 8px; left: 8px; right: 8px; z-index: 4; background: rgba(245,242,235,.97); color: #222; border-radius: 16px;
-    padding: 10px 12px; font-size: 14px; line-height: 1.3; box-shadow: 0 6px 20px rgba(0,0,0,.4); transform: translateY(-140%); transition: transform .3s; pointer-events: none; }
+    padding: 10px 12px; font-size: 15px; line-height: 1.3; box-shadow: 0 6px 20px rgba(0,0,0,.4); transform: translateY(-140%); transition: transform .3s; pointer-events: none; }
+  #note::before { content: ''; float: right; width: 30px; height: 36px; } /* the first line of the text wraps clear of the sound button */
   #note.on { transform: none; }
   #callScr { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; align-items: center; text-align: center;
     background: linear-gradient(#34404d, #12161b 75%); padding: 34px 22px 26px; color: #fff; }
@@ -178,7 +179,7 @@
   #csReplies.hide { display: none; }
   #csReplies button { background: rgba(255,255,255,.92); color: #222; box-shadow: none; font-size: 16px; padding: 12px; }
   .b.me { align-self: flex-end; background: #e9b765; color: #2a1a0c; font-weight: 600; border-bottom-right-radius: 4px; }
-  .b.sys { align-self: center; text-align: center; font-size: 13px; opacity: .85; padding: 2px 8px; }
+  .b.sys { align-self: center; text-align: center; font-size: 14.5px; opacity: .92; padding: 2px 8px; }
   .b.sys.up { color: #9fe0a8; font-weight: 800; } .b.sys.down { color: #ff8a76; font-weight: 800; }
   .b .who { display: block; font-size: 11px; font-weight: 800; opacity: .6; margin-bottom: 2px; }
   .b.typing span { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #ddd; margin: 0 2px; animation: dot 1s infinite; }
@@ -488,6 +489,8 @@
     else if (cls === 'down') beep(150, 0.25, 'sawtooth', 0.08);
     else beep(480, 0.05, 'sine', 0.04);
   }
+  // a beat to read a line once it shows, by its length
+  function readMs(html) { return Math.min(900, html.replace(/<[^>]+>/g, '').length * 9); }
   // lines: [kind, html, who]. kind: them (office), cust, me, sys, up, down
   function says(lines, cb) {
     var tok = chatTok, i = 0;
@@ -499,14 +502,14 @@
         var meWho = (chatMode === 'call' && k === 'me') ? 'YOU' : null;
         bubble(k === 'up' || k === 'down' ? 'sys ' + k : k, L[1], meWho);
         if (k === 'me' && chatMode !== 'sms') mumble('me', L[1]); else blip(k);
-        setTimeout(next, k === 'me' ? 420 : 480); return;
+        setTimeout(next, (k === 'me' ? 420 : 480) + readMs(L[1])); return;
       }
       var spk = L[2] || (chatMode === 'call' ? (k === 'them' ? 'THE OFFICE' : k === 'cust' ? 'CUSTOMER' : null) : null);
       if (chatMode === 'speech') {
         var waitS = calm ? 180 : Math.min(950, 320 + L[1].replace(/<[^>]+>/g, '').length * 10);
         setTimeout(function () {
           if (tok !== chatTok) return;
-          bubble(k, L[1], spk); mumble(k, L[1]); setTimeout(next, 320);
+          bubble(k, L[1], spk); mumble(k, L[1]); setTimeout(next, 320 + readMs(L[1]));
         }, waitS);
         return;
       }
@@ -517,7 +520,7 @@
         ty.className = 'b ' + k; ty.innerHTML = (spk ? '<span class="who">' + spk + '</span>' : '') + L[1];
         elLog.scrollTop = elLog.scrollHeight;
         if (chatMode === 'call') mumble(k, L[1]); else blip(k);
-        setTimeout(next, 360);
+        setTimeout(next, 360 + readMs(L[1]));
       }, wait);
     })();
   }
@@ -575,7 +578,7 @@
     var el = document.getElementById('note'); el.innerHTML = html; el.className = 'on';
     if (html.indexOf('YOU</b>') < 0) bumpUnread();
     beep(1046, 0.06, 'sine', 0.05); setTimeout(function () { beep(1318, 0.08, 'sine', 0.05); }, 80);
-    clearTimeout(noteT); noteT = setTimeout(function () { el.className = ''; }, 2800);
+    clearTimeout(noteT); noteT = setTimeout(function () { el.className = ''; }, Math.max(2800, html.replace(/<[^>]+>/g, '').length * 60));
   }
   var SHIFT_TEXTS = [
     ['THE OFFICE', 'Can you pick up silver door bars on the way? We forgot to order them.'],
