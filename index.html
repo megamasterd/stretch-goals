@@ -1628,20 +1628,34 @@
       : tp === 3
         ? '“Oh, thanks so much, looks great! Bye now!”'
         : '“Brilliant, thank you so much! Really appreciate it! Drive safe!”';
-    var gripe = flags.bin ? ' Also my wheelie bin won\'t shut.'
-      : flags.boots ? ' Also there\'s skip grit on my cream hall carpet.'
-      : flags.lawn ? ' Also there are size 11 boot prints right across my lawn.'
-      : flags.gnomes ? ' Also Wee Gordon\'s face down in the border.'
-      : flags.pile ? ' Also they left my old underlay by the gate as "spares".'
-      : flags.skip ? ' Also I\'ve just stood on a staple.'
-      : acc < 0.85 ? ' Edge by the skirting is a bit wavey too.' : '';
-    var review = tp === 5
-      ? 'Couldn\'t fault them. Even moved the piano. (Still phoned the shop to check a tiny bit by the door though.)'
-      : tp === 4
-        ? 'Smiled and waved them off, very polite lads. Phoned the shop just to see if someone can pop back and re-stretch one corner.'
-        : tp === 3
-          ? 'Said it looked lovely to their face, then phoned the shop asking for another fitter to come re-stretch it.' + gripe
-          : 'Too polite to say anything at the door, so I smiled, signed, and phoned the shop straight away asking for another fitter to come re-stretch the lot.' + gripe;
+    // Three reviews for each star level, and the gripe taken in turn from what went wrong,
+    // so no two jobs in a shift read the same.
+    var pick = jobIdx + lap;
+    var gripes = [];
+    if (flags.bin) gripes.push(' Also my wheelie bin won\'t shut.');
+    if (flags.boots) gripes.push(' Also there\'s skip grit on my cream hall carpet.');
+    if (flags.lawn) gripes.push(' Also there are size 11 boot prints right across my lawn.');
+    if (flags.gnomes) gripes.push(' Also Wee Gordon\'s face down in the border.');
+    if (flags.pile) gripes.push(' Also they left my old underlay by the gate as "spares".');
+    if (flags.skip) gripes.push(' Also I\'ve just stood on a staple.');
+    if (!gripes.length && acc < 0.85) gripes.push(' Edge by the skirting is a bit wavey too.');
+    var gripe = gripes.length ? gripes[pick % gripes.length] : '';
+    var REVIEWS = {
+      5: ['Couldn\'t fault them. Even moved the piano. (Still phoned the shop to check a tiny bit by the door though.)',
+          'Lovely lads. Tidy job, and they hoovered up after themselves. Phoned the shop anyway, just to say it looks a shade darker than the sample.',
+          'Five stars. Told the whole street. (Phoned the shop to ask about a wee bump by the window that only I can see.)'],
+      4: ['Smiled and waved them off, very polite lads. Phoned the shop just to see if someone can pop back and re-stretch one corner.',
+          'Very good. Would\'ve been five stars but they were late. Phoned the shop to ask if the seam is meant to be there. (There\'s no seam. Just checking.)',
+          'Nice boys, lovely carpet. Phoned the shop about a ripple by the window. Might be the light. Still phoned.'],
+      3: ['Said it looked lovely to their face, then phoned the shop asking for another fitter to come re-stretch it.',
+          'Looks fine from the sofa. Less fine from down on my knees. Phoned the shop.',
+          'Gave them tea and a biscuit. They gave me a ripple by the door. Phoned the shop to ask who\'s coming back.'],
+      1: ['Too polite to say anything at the door, so I smiled, signed, and phoned the shop straight away asking for another fitter to come re-stretch the lot.',
+          'Said "that\'s grand" at the door and phoned the shop before the van was out the street. Want someone else out to re-stretch the whole thing.',
+          'Lovely lads at the door. Then I took my shoes off. Phoned the shop. Phoned head office. Phoned my sister.']
+    };
+    var revSet = REVIEWS[tp >= 3 ? tp : 1];
+    var review = revSet[pick % revSet.length] + (tp <= 3 ? gripe : '');
     var sig = '<svg viewBox="0 0 150 38"><path d="M8 28 C16 6,28 6,24 26 C22 34,36 16,46 18 C52 20,44 30,56 26 C66 22,74 10,82 24 C88 32,98 14,110 22 C118 26,128 18,140 22" fill="none" stroke="#1b3a6b" stroke-width="2.2" stroke-linecap="round"/></svg>';
     var sheet = '<ul class="so-list">' + items.map(function (r) {
       return '<li><span class="' + (r[0] ? 'ok' : 'no') + '">' + (r[0] ? '✓' : '✗') + '</span><span>' + r[1] + '</span></li>';
